@@ -86,7 +86,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         <div className="navgrp">Settings</div>
         {can("admin") && <NavLink to="/admin" className={({ isActive }) => (isActive ? "on" : "")}><Icon name="adm" /> Admin</NavLink>}
         {aiOn && <NavLink to="/assistant" className={({ isActive }) => (isActive ? "on" : "")}><Icon name="spark" /> Assistant</NavLink>}
-        <a href="#" onClick={(e) => { e.preventDefault(); signOut(); }}><Icon name="out" /> Sign out</a>
+        <a href="#" onClick={(e) => { e.preventDefault(); void signOut(); }}><Icon name="out" /> Sign out</a>
         <p className="muted small" style={{ padding: "12px 10px" }}>{me.name}<br />{me.role}</p>
       </nav>
       <main id="main">{children}</main>

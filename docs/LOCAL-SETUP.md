@@ -183,5 +183,9 @@ npm run build              # production build into frontend/dist
 | No Assistant button | `AZURE_OPENAI_ENDPOINT` is empty, or `AI_ENABLED=false`. Restart the API after changing `.env`. |
 | Emails don't arrive / show *suppressed* | Expected locally. `EMAIL_ENABLED=false` saves them without sending. Set `EMAIL_ENABLED=true` with `EMAIL_PROVIDER=console` to see them printed in the API terminal. |
 | Notifier "Send now" is greyed out | Expected: `NOTIFIER_ENABLED=false`. Set it to `true` to test sending. |
+| Signed out after a while | Expected: sessions end after `SESSION_IDLE_MINUTES` (60) without activity. |
+| "Too many wrong passwords. This account is locked" | Wait 15 minutes, or reset the password in Admin → Users (that also unlocks it). |
+| "Security check failed. Reload the page" | The page lost its CSRF token (for example the API restarted with a new `JWT_SECRET`). Reload and sign in again. |
+| Word/Excel files show a plain table/text view instead of pages, or ".doc can't be previewed" | LibreOffice isn't installed on your PC. That's fine for development. To see real pages, install LibreOffice (or set `OFFICE_CONVERTER_PATH`). The Docker image includes it. |
 | Port 8000 or 5173 already in use | Stop the other process, or use `--port 8010` and `$env:VITE_API_PROXY="http://localhost:8010"`. |
 | Celery worker hangs on Windows | Add `--pool=solo`. |

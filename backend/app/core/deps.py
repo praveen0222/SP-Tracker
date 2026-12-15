@@ -6,43 +6,40 @@ from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
+from app.core import security
 from app.core.rbac import Actor, can
-from app.core.security import AuthError, decode_token
 from app.db.session import get_db
 from app.models import User
+from app.services import sessions
+
+UNSAFE = {"POST", "PUT", "PATCH", "DELETE"}
 
 
-def _bearer(request: Request) -> str:
-    h = request.headers.get("authorization", "")
-    if not h.lower().startswith("bearer "):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sign in required")
-    return h[7:].strip()
-
-
-def resolve_user(db: Session, claims: dict) -> User | None:
-    s = get_settings()
-    if s.auth_mode == "local":
-        return db.get(User, int(claims["sub"]))
+def resolve_entra_user(db: Session, claims: dict) -> User | None:
+    """Finds the invited user for a validated Microsoft ID token: by Entra object id, or on first sign-in by the
+    invited e-mail (then the object id is bound, so a later e-mail change can't take over the account)."""
     oid = claims.get("oid")
     user = db.scalar(select(User).where(User.entra_oid == oid)) if oid else None
-    if user is None:  # first SSO sign-in: match the invited e-mail, then bind the Entra object id
+    if user is None:
         email = (claims.get("preferred_username") or claims.get("email") or "").lower()
-        user = db.scalar(select(User).where(func.lower(User.email) == email)) if email else None
+        user = db.scalar(select(User).where(func.lower(User.email) == email, User.entra_oid.is_(None))) if email else None
         if user and oid:
             user.entra_oid = oid
-            db.commit()
     return user
 
 
 def current_user(request: Request, db: Session = Depends(get_db)) -> User:
-    try:
-        claims = decode_token(_bearer(request))
-    except AuthError:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired session") from None
-    user = resolve_user(db, claims)
+    token = request.cookies.get(security.cookie_name())
+    found = sessions.load(db, token) if token else None
+    if found is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sign in required")
+    row, sid = found
+    if request.method in UNSAFE and not security.csrf_ok(sid, request.headers.get("x-csrf-token")):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Security check failed. Reload the page and try again.")
+    user = db.get(User, row.user_id)
     if user is None or not user.is_active:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your account does not have access. Ask an admin.")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Your account does not have access. Ask an admin.")
+    request.state.session_row, request.state.sid = row, sid
     return user
 
 

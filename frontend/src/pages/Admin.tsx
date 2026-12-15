@@ -174,13 +174,14 @@ function Notifier() {
   const [recips, setRecips] = useState("");
   const [err, setErr] = useState<unknown>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [who, setWho] = useState("");
   useEffect(() => { if (st.data) { setF(st.data.config); setRecips(st.data.config.recipients.join(", ")); } }, [st.data]);
   if (!f || !st.data) return <Loading />;
   const env = st.data.env;
   async function save(e: FormEvent) {
     e.preventDefault();
     setErr(null);
-    const body = { auto_send: f.auto_send, frequency: f.frequency, weekday: Number(f.weekday), hour: Number(f.hour), recipients: recips.split(/[,;\s]+/).filter(Boolean), recipient_roles: f.recipient_roles, sections: f.sections };
+    const body = { auto_send: f.auto_send, frequency: f.frequency, weekday: Number(f.weekday), hour: Number(f.hour), recipients: recips.split(/[,;\s]+/).filter(Boolean), recipient_roles: f.recipient_roles, sections: f.sections, send_combined: f.send_combined, send_to_directors: f.send_to_directors, send_to_recruiters: f.send_to_recruiters };
     try {
       await put("/admin/notifier", body);
       toast("Notifier settings saved");
@@ -196,8 +197,16 @@ function Notifier() {
       {!env.notifier_enabled && <div className="banner warn"><div><b>The notifier is switched off for this environment.</b><div className="small">You can configure and preview the report. To send it, set NOTIFIER_ENABLED=true (and NOTIFIER_AUTO_SEND=true for scheduled sending) in the environment.</div></div></div>}
       <div className="split">
         <form className="card pad form" onSubmit={save}>
-          <h3 className="full">Combined report email</h3>
-          <p className="muted small full">One email with everything that needs attention. Sent on a schedule or on demand.</p>
+          <h3 className="full">Report email</h3>
+          <p className="muted small full">A summary of everything that needs attention. Sent on a schedule or on demand.</p>
+          <Field label="Who receives it" full>
+            <div className="stack" style={{ gap: 6 }}>
+              <label className="checkbox"><input type="checkbox" checked={f.send_combined !== false} onChange={(e) => setF({ ...f, send_combined: e.target.checked })} /> <span><b>Full report</b> to the roles and addresses below</span></label>
+              <label className="checkbox"><input type="checkbox" checked={!!f.send_to_directors} onChange={(e) => setF({ ...f, send_to_directors: e.target.checked })} /> <span><b>Each director</b> gets only their own placements, accounts and people</span></label>
+              <label className="checkbox"><input type="checkbox" checked={!!f.send_to_recruiters} onChange={(e) => setF({ ...f, send_to_recruiters: e.target.checked })} /> <span><b>Each recruiter</b> gets only the hires and candidates assigned to them</span></label>
+              <div className="muted small">A personal report with nothing in it is not sent.</div>
+            </div>
+          </Field>
           <label className="checkbox full"><input type="checkbox" checked={f.auto_send} onChange={(e) => setF({ ...f, auto_send: e.target.checked })} /> Send automatically</label>
           <Field label="Frequency"><select className="input" value={f.frequency} onChange={(e) => setF({ ...f, frequency: e.target.value })}><option value="daily">Daily</option><option value="weekly">Weekly</option></select></Field>
           {f.frequency === "weekly" && <Field label="Day"><select className="input" value={f.weekday} onChange={(e) => setF({ ...f, weekday: e.target.value })}>{WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}</select></Field>}
@@ -226,12 +235,21 @@ function Notifier() {
             <dt>Outgoing e-mail</dt><dd>{env.email_enabled ? <Pill kind="p-ok">On</Pill> : <Pill>Off</Pill>}</dd>
             <dt>Email provider</dt><dd>{env.email_provider === "acs" ? "Azure Communication Services" : env.email_provider === "graph" ? "Microsoft 365 mailbox" : "Console (development)"}</dd>
             <dt>Sent from</dt><dd>{env.email_sender}</dd>
-            <dt>Recipients</dt><dd>{st.data.recipients_resolved.length ? st.data.recipients_resolved.join(", ") : "None yet"}</dd>
+            <dt>Full report to</dt><dd>{f.send_combined === false ? "Off" : st.data.recipients_resolved.length ? st.data.recipients_resolved.join(", ") : "None yet"}</dd>
+            <dt>Personal reports</dt><dd>{st.data.personal.length ? `${st.data.personal.length} (${st.data.personal.filter((p: any) => p.kind === "director").length} directors, ${st.data.personal.filter((p: any) => p.kind === "recruiter").length} recruiters)` : "Off"}</dd>
           </dl>
+          {st.data.personal.length > 0 && (
+            <Field label="Preview one person's report">
+              <select className="input" value={who} onChange={(e) => setWho(e.target.value)}>
+                <option value="">Full report</option>
+                {st.data.personal.map((p: any) => <option key={`${p.kind}-${p.id}`} value={`${p.kind}:${p.id}`}>{p.kind === "director" ? "Director" : "Recruiter"}: {p.name} ({p.to.join(", ")})</option>)}
+              </select>
+            </Field>
+          )}
           <div className="row">
-            <button className="btn" onClick={() => get<string>("/admin/notifier/preview").then(setPreview, setErr)}>Preview</button>
+            <button className="btn" onClick={() => get<string>(`/admin/notifier/preview${who ? `?kind=${who.split(":")[0]}&id=${who.split(":")[1]}` : ""}`).then(setPreview, setErr)}>Preview</button>
             <button className="btn pri" disabled={!env.notifier_enabled} title={env.notifier_enabled ? "" : "Enable NOTIFIER_ENABLED to send"}
-              onClick={() => post("/admin/notifier/send-now").then((r) => { toast(r.email_enabled ? `Report sent to ${r.recipients.length} recipient(s)` : "Report saved (e-mail is switched off)"); void st.refetch(); }, setErr)}>Send now</button>
+              onClick={() => post("/admin/notifier/send-now").then((r) => { toast(r.email_enabled ? `${r.emails} report e-mail(s) sent to ${r.recipients.length} people` : `${r.emails} report e-mail(s) saved (e-mail is switched off)`); void st.refetch(); }, setErr)}>Send now</button>
           </div>
         </div>
       </div>

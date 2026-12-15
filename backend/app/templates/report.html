@@ -11,7 +11,8 @@
 <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden">
   <tr><td style="background:#016ac9;color:#ffffff;padding:22px 24px">
     <div style="font-size:13px;opacity:.85">{{ app_name }} · {{ today }}</div>
-    <div style="font-size:22px;font-weight:700;margin-top:4px">Staffing report</div>
+    <div style="font-size:22px;font-weight:700;margin-top:4px">{% if audience %}Your staffing report{% else %}Staffing report{% endif %}</div>
+    {% if audience %}<div style="font-size:13px;margin-top:4px;opacity:.9">Only the items assigned to {{ audience }}.</div>{% endif %}
     <div style="font-size:14px;margin-top:6px">{{ headline.expiring }} contracts in the renewal window · {{ headline.past_end }} past end date · {{ headline.onboarding }} hires onboarding · {{ headline.credentials }} credentials expiring</div>
   </td></tr>
   {% if expiring is defined %}

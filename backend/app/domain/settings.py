@@ -18,6 +18,9 @@ DEFAULTS: dict[str, Any] = {
         "hour": 7,  # local hour (APP_TIMEZONE)
         "recipients": [],  # e-mail addresses
         "recipient_roles": ["admin"],  # active users with these roles also receive it
+        "send_combined": True,  # the full report to the recipients above
+        "send_to_directors": False,  # each director: only their own placements, accounts and people
+        "send_to_recruiters": False,  # each recruiter: only the hires and candidates assigned to them
         "sections": {"expiring": True, "past_end": True, "renewals": True, "onboarding": True,
                      "credentials": True, "requisitions": True},
         "last_sent_on": None,

@@ -1,9 +1,9 @@
-"""Credential document storage (local disk or Azure Blob) and AI field suggestions."""
+"""Credential documents: upload (PDF, Word, Excel, PNG, JPEG), view-only page images, AI field suggestions."""
 from __future__ import annotations
 
-from urllib.parse import quote
+from datetime import datetime
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Path, UploadFile
 from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -11,10 +11,11 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.deps import require
 from app.core.rbac import Actor
+from app.core.timeutil import tz
 from app.db.session import get_db
 from app.domain.errors import DomainError, NotFound
 from app.models import CredentialType, Document, Technician
-from app.services import storage
+from app.services import preview, storage
 from app.services.audit import audit
 
 router = APIRouter(tags=["documents"])
@@ -77,16 +78,32 @@ def get_document(did: int, actor: Actor = Depends(READ), db: Session = Depends(g
     return doc_out(_doc(db, did))
 
 
-@router.get("/documents/{did}/download")
-def download(did: int, actor: Actor = Depends(READ), db: Session = Depends(get_db)) -> Response:
+def _viewer_label(actor: Actor) -> str:
+    return f"{actor.user.email}  {datetime.now(tz()).strftime('%m/%d/%Y %I:%M %p')}  Confidential"
+
+
+@router.get("/documents/{did}/view")
+def view(did: int, actor: Actor = Depends(READ), db: Session = Depends(get_db)) -> dict:
+    """View-only: says how many page images there are (or returns a sanitised HTML view). The original file is
+    never sent to the browser, and there is deliberately no download route."""
     d = _doc(db, did)
-    data = storage.get_storage().get(d.storage_key)
+    info = preview.describe(d, _viewer_label(actor))
     audit(db, actor, d.owner_type, d.owner_id, "document_viewed", f"Viewed {d.filename}")
     db.commit()
-    return Response(data, media_type=d.content_type, headers={
-        "Content-Disposition": f"inline; filename*=UTF-8''{quote(d.filename)}",
-        "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store",
-        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox"})
+    return {**info, "filename": d.filename}
+
+
+@router.get("/documents/{did}/view/pages/{page}")
+def view_page(did: int, page: int = Path(ge=0, le=preview.MAX_PAGES - 1), actor: Actor = Depends(READ),
+              db: Session = Depends(get_db)) -> Response:
+    d = _doc(db, did)
+    try:
+        png = preview.render_page(d, page, _viewer_label(actor))
+    except IndexError:
+        raise NotFound("Page", page) from None
+    return Response(png, media_type="image/png", headers={
+        "Cache-Control": "no-store, private, max-age=0", "Content-Disposition": "inline",
+        "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox"})
 
 
 @router.post("/documents/{did}/extract")
@@ -111,6 +128,7 @@ def delete_document(did: int, actor: Actor = Depends(WRITE), db: Session = Depen
     for c in db.scalars(select(TechnicianCredential).where(TechnicianCredential.document_id == d.id)):
         c.document_id = None
     storage.get_storage().delete(d.storage_key)
+    preview.forget(d)
     audit(db, actor, d.owner_type, d.owner_id, "document_deleted", f"Deleted {d.filename}")
     db.delete(d)
     db.commit()

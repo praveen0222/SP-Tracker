@@ -10,6 +10,8 @@ export interface Me {
   role: string;
   permissions: string[];
   preferences: Record<string, string>;
+  csrf_token?: string;
+  session?: { idle_minutes: number; expires_at: string };
 }
 export interface Lists {
   shifts: { id: number; label: string; start_time: string; end_time: string; active: boolean; notes?: string }[];

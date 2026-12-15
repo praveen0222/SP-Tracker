@@ -1,4 +1,4 @@
-import { getToken, signOut } from "./auth";
+import { API_BASE, getCsrf, sessionEnded } from "./auth";
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public fields?: { field: string; message: string }[]) {
@@ -6,21 +6,21 @@ export class ApiError extends Error {
   }
 }
 
-const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1";
-
+/** Every call sends the HttpOnly session cookie (same origin) and, for changes, the in-memory CSRF token. */
 export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; form?: FormData; raw?: boolean } = {}): Promise<T> {
-  const token = await getToken();
   const headers: Record<string, string> = {};
-  if (token) headers.Authorization = `Bearer ${token}`;
   let body: BodyInit | undefined;
   if (opts.form) body = opts.form;
   else if (opts.body !== undefined) {
     headers["Content-Type"] = "application/json";
     body = JSON.stringify(opts.body);
   }
-  const res = await fetch(BASE + path, { method: opts.method ?? (body ? "POST" : "GET"), headers, body });
-  if (res.status === 401 && token) {
-    signOut();
+  const method = opts.method ?? (body ? "POST" : "GET");
+  const csrf = getCsrf();
+  if (method !== "GET" && csrf) headers["X-CSRF-Token"] = csrf;
+  const res = await fetch(API_BASE + path, { method, headers, body, credentials: "same-origin", cache: "no-store" });
+  if (res.status === 401) {
+    sessionEnded();
     throw new ApiError(401, "unauthorized", "Your session has ended. Please sign in again.");
   }
   if (!res.ok) {
@@ -52,10 +52,8 @@ export function qs(params: Record<string, string | number | boolean | undefined 
   return s ? `?${s}` : "";
 }
 
-export async function openFile(path: string): Promise<void> {
+/** Loads an image through the signed-in session and returns an in-memory object URL (revoke it when done). */
+export async function imageUrl(path: string): Promise<string> {
   const res = await api<Response>(path, { raw: true });
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  window.open(url, "_blank", "noopener");
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  return URL.createObjectURL(await res.blob());
 }

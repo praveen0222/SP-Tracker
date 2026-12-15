@@ -65,6 +65,25 @@ class User(Base, TimestampMixin):
     password_hash: Mapped[str | None] = mapped_column(String(255))  # local auth only
     preferences: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)  # assistant tone etc.
     director_id: Mapped[int | None] = mapped_column(ForeignKey("directors.id"))
+    failed_logins: Mapped[int] = mapped_column(Integer, default=0)  # local sign-in lockout
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class UserSession(Base):
+    """A signed-in browser. The browser holds only an HttpOnly cookie (a signed JWT carrying a random session id);
+    the hash of that id is stored here so sessions can be revoked (sign out, user deactivated, role changed)."""
+    __tablename__ = "user_sessions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sid_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    method: Mapped[str] = mapped_column(String(10))  # entra | local
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ip: Mapped[str | None] = mapped_column(String(45))
+    user_agent: Mapped[str | None] = mapped_column(String(255))
 
 
 class Director(Base, TimestampMixin):

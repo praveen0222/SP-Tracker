@@ -9,6 +9,7 @@ Everything about SP Traveler Tracker, the staffing tracker for STERIS sterile pr
 | Run the app on my PC (backend + frontend) | [LOCAL-SETUP.md](LOCAL-SETUP.md) |
 | Deploy to Azure, push images to ACR, set the environment values | [DEPLOYMENT-AZURE.md](DEPLOYMENT-AZURE.md) |
 | Understand the product, the rules and the design decisions | [PLAN.md](PLAN.md) |
+| See how sign-in, data and documents are protected | [SECURITY.md](SECURITY.md) |
 | Get open business and technical questions answered | [SP-Tracker-Clarification-Questions.pdf](SP-Tracker-Clarification-Questions.pdf) |
 | Click through the screens without running anything | [../wireframe/index.html](../wireframe/index.html) (open it in a browser) |
 
@@ -18,7 +19,8 @@ Everything about SP Traveler Tracker, the staffing tracker for STERIS sterile pr
 |---|---|---|
 | `README.md` | This index. | Everyone |
 | `LOCAL-SETUP.md` | Step-by-step: install, configure, seed demo data, and start the API, web app, worker and MCP server on your own PC. Includes tests and troubleshooting. | Developers |
-| `DEPLOYMENT-AZURE.md` | Step-by-step Azure deployment: Entra app registrations, Azure OpenAI, Bicep, building and pushing images to Azure Container Registry (ACR), environment values, updates, rollback and go-live checklist. | DevOps / IT |
+| `DEPLOYMENT-AZURE.md` | Step-by-step Azure deployment: the Entra app registration, Azure OpenAI, Bicep, building and pushing images to Azure Container Registry (ACR), environment values, updates, rollback and go-live checklist. | DevOps / IT |
+| `SECURITY.md` | How sign-in (server-side Microsoft sign-in, HttpOnly session cookie, CSRF), data and the view-only document viewer are protected, and what DevTools can and can't show. | IT, security reviewers, developers |
 | `PLAN.md` | The product plan: business objective, users and roles, end-to-end process, architecture, database options (SQLite or Azure SQL), data model, where AI is and isn't used, Celery jobs, repository layout, delivery phases and open questions. | Product owner, developers |
 | `SP-Tracker-Clarification-Questions.pdf` | Questionnaire for business analysts and other parties: 131 questions across 17 sections (users and roles, technicians, placements, renewals, accounts, requisitions, recruitment, onboarding and portals, credentials, days off, notifier email, reports, AI and MCP, Azure hosting, security, integrations, usability), with an answer column. | Business analysts, stakeholders |
 | `SP-Tracker-Clarification-Questions.docx` | Word version of the same questionnaire. | Business analysts, stakeholders |

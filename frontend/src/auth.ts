@@ -1,21 +1,20 @@
-/** Sign-in: Microsoft Entra ID (MSAL, production) or local email/password (development).
- * The backend's /auth/config says which mode is active. */
-import type { PublicClientApplication } from "@azure/msal-browser";
+/** Sign-in. The browser never holds a token: the API keeps the session and gives the browser only an
+ * HttpOnly cookie that JavaScript cannot read. Changes are protected with a CSRF token kept in memory
+ * (never in localStorage/sessionStorage). Microsoft sign-in runs on the server (/auth/microsoft/start). */
 
 export interface AuthConfig {
   mode: "entra" | "local";
-  tenant_id: string | null;
-  api_client_id: string | null;
-  spa_client_id: string | null;
   app_name: string;
   timezone: string;
   ai_enabled: boolean;
   email_enabled: boolean;
 }
 
-const KEY = "spt-token";
+export const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1";
+
 let config: AuthConfig | null = null;
-let msal: PublicClientApplication | null = null;
+let csrf: string | null = null;
+let endedReason: string | null = null;
 const listeners = new Set<() => void>();
 
 export const onAuthChange = (fn: () => void) => {
@@ -28,64 +27,65 @@ const emit = () => listeners.forEach((f) => f());
 
 export async function loadAuthConfig(): Promise<AuthConfig> {
   if (config) return config;
-  const res = await fetch(((import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1") + "/auth/config");
+  const res = await fetch(API_BASE + "/auth/config", { credentials: "same-origin" });
+  if (!res.ok) throw new Error("config");
   config = (await res.json()) as AuthConfig;
-  if (config.mode === "entra" && config.spa_client_id && config.tenant_id) {
-    const { PublicClientApplication } = await import("@azure/msal-browser");
-    msal = new PublicClientApplication({
-      auth: { clientId: config.spa_client_id, authority: `https://login.microsoftonline.com/${config.tenant_id}`, redirectUri: window.location.origin },
-      cache: { cacheLocation: "sessionStorage" },
-    });
-    await msal.initialize();
-    const r = await msal.handleRedirectPromise();
-    if (r?.account) msal.setActiveAccount(r.account);
-    else if (msal.getAllAccounts()[0]) msal.setActiveAccount(msal.getAllAccounts()[0]);
-  }
   return config;
 }
 
-const scopes = () => [`api://${config?.api_client_id}/access_as_user`];
+export const getCsrf = () => csrf;
+export const setCsrf = (t: string | null) => {
+  csrf = t;
+};
 
-export async function getToken(): Promise<string | null> {
-  if (config?.mode === "entra" && msal) {
-    const account = msal.getActiveAccount();
-    if (!account) return null;
-    try {
-      return (await msal.acquireTokenSilent({ scopes: scopes(), account })).accessToken;
-    } catch {
-      await msal.acquireTokenRedirect({ scopes: scopes(), account });
-      return null;
-    }
-  }
-  return sessionStorage.getItem(KEY);
+/** Why the last session ended (shown once on the sign-in page). */
+export function takeEndedReason(): string | null {
+  const r = endedReason;
+  endedReason = null;
+  return r;
 }
 
-export function isSignedIn(): boolean {
-  if (config?.mode === "entra") return !!msal?.getActiveAccount();
-  return !!sessionStorage.getItem(KEY);
+/** Called by the API helper when the server says the session is gone (idle, expired, revoked). */
+export function sessionEnded(reason = "Your session has ended. Please sign in again."): void {
+  if (!csrf) return;
+  csrf = null;
+  endedReason = reason;
+  emit();
 }
 
-export async function signInMicrosoft(): Promise<void> {
-  await msal?.loginRedirect({ scopes: scopes() });
+export function signInMicrosoft(next = window.location.pathname): void {
+  window.location.assign(`${API_BASE}/auth/microsoft/start?next=${encodeURIComponent(next)}`);
 }
 
 export async function signInLocal(email: string, password: string): Promise<void> {
-  const res = await fetch(((import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1") + "/auth/login", {
+  const res = await fetch(API_BASE + "/auth/login", {
     method: "POST",
+    credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.message ?? data.detail ?? "Sign-in failed");
-  sessionStorage.setItem(KEY, data.access_token);
+  csrf = data.csrf_token;
   emit();
 }
 
-export function signOut(): void {
-  sessionStorage.removeItem(KEY);
-  if (config?.mode === "entra" && msal) {
-    void msal.logoutRedirect();
-    return;
+export async function signOut(): Promise<void> {
+  let logoutUrl: string | null = null;
+  try {
+    const res = await fetch(API_BASE + "/auth/logout", { method: "POST", credentials: "same-origin", headers: csrf ? { "X-CSRF-Token": csrf } : {} });
+    logoutUrl = (await res.json().catch(() => ({}))).logout_url ?? null;
+  } finally {
+    csrf = null;
+    if (logoutUrl) window.location.assign(logoutUrl);
+    else emit();
   }
-  emit();
 }
+
+/** Messages for ?login_error=… set by the server after a failed Microsoft sign-in. */
+export const LOGIN_ERRORS: Record<string, string> = {
+  no_access: "Your Microsoft account isn't set up for SP Tracker yet. Ask an administrator to invite you.",
+  cancelled: "Sign-in was cancelled.",
+  verify: "We couldn't verify the sign-in. Please try again.",
+  microsoft: "Microsoft sign-in didn't complete. Please try again.",
+};

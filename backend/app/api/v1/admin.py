@@ -35,7 +35,7 @@ from app.models import (
     User,
 )
 from app.services import email as email_service
-from app.services import notifier
+from app.services import notifier, sessions
 from app.services.audit import audit
 
 router = APIRouter()
@@ -172,10 +172,17 @@ def update_user(uid: int, data: UserIn, actor: Actor = Depends(ADMIN), db: Sessi
         raise NotFound("User", uid)
     if u.id == actor.user.id and (data.role != "admin" or not data.is_active):
         raise DomainError("self_lockout", "You can't remove your own admin access.")
+    access_changed = u.role != data.role or (u.is_active and not data.is_active) or bool(data.password) \
+        or u.email != data.email.lower()
+    if u.email != data.email.lower():
+        u.entra_oid = None  # re-bind to the Microsoft account of the new e-mail at its next sign-in
     u.email, u.name, u.role, u.is_active, u.director_id = (data.email.lower(), data.name, data.role,
                                                            data.is_active, data.director_id)
     if data.password:
         u.password_hash = hash_password(data.password)
+        u.failed_logins, u.locked_until = 0, None
+    if access_changed and u.id != actor.user.id:
+        sessions.revoke_user(db, u.id)  # role, access or password changed: signed out everywhere at once
     audit(db, actor, "user", u.id, "user_updated", f"{u.email}: role {u.role}, active {u.is_active}")
     db.commit()
     return user_out(u)
@@ -229,6 +236,9 @@ class NotifierIn(BaseModel):
     recipients: list[EmailStr] = Field(default_factory=list, max_length=50)
     recipient_roles: list[Literal["admin", "recruiter", "director", "viewer", "finance"]] = Field(default_factory=list)
     sections: Sections = Field(default_factory=Sections)
+    send_combined: bool = True
+    send_to_directors: bool = False
+    send_to_recruiters: bool = False
 
 
 def _notifier_state(db: Session) -> dict:
@@ -237,7 +247,10 @@ def _notifier_state(db: Session) -> dict:
     return {"config": cfg, "env": {"notifier_enabled": s.notifier_enabled, "notifier_auto_send": s.notifier_auto_send,
                                    **email_service.status()},
             "effective_auto_send": bool(s.notifier_enabled and s.notifier_auto_send and cfg.get("auto_send")),
-            "recipients_resolved": notifier.recipients(db), "timezone": s.app_timezone}
+            "recipients_resolved": notifier.recipients(db) if cfg.get("send_combined", True) else [],
+            "personal": [{"kind": sc.kind, "id": sc.id, "name": sc.name, "to": to}
+                         for sc, to in notifier.personal_audiences(db)],
+            "timezone": s.app_timezone}
 
 
 @router.get("/admin/notifier", tags=["notifier"])
@@ -256,8 +269,21 @@ def put_notifier(data: NotifierIn, actor: Actor = Depends(ADMIN), db: Session = 
 
 
 @router.get("/admin/notifier/preview", response_class=HTMLResponse, tags=["notifier"])
-def preview_notifier(actor: Actor = Depends(REPORT), db: Session = Depends(get_db)) -> HTMLResponse:
-    _, html = notifier.render_report(db)
+def preview_notifier(kind: Literal["director", "recruiter"] | None = None, id: int | None = None,  # noqa: A002
+                     actor: Actor = Depends(REPORT), db: Session = Depends(get_db)) -> HTMLResponse:
+    scope = None
+    if kind and id is not None:
+        if kind == "director":
+            d = db.get(Director, id)
+            if d is None:
+                raise NotFound("Director", id)
+            scope = notifier.Scope("director", d.id, d.name)
+        else:
+            u = db.get(User, id)
+            if u is None:
+                raise NotFound("User", id)
+            scope = notifier.Scope("recruiter", u.id, u.name)
+    _, html, _ = notifier.render_report(db, scope)
     return HTMLResponse(html, headers={"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data: https:"})
 
 

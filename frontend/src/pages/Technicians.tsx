@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, get, openFile, post, put, qs } from "../api";
+import { api, get, post, put, qs } from "../api";
+import DocumentViewer from "../components/DocumentViewer";
 import { ago, initials, money, todayIso, usDate, US_STATES } from "../format";
 import { useLists, useSession } from "../session";
 import { DayPicker, DaysLeft, Drawer, Empty, ErrorBox, Field, Icon, Loading, Pager, Pill, StatusPill, useToast } from "../components/ui";
@@ -293,6 +294,16 @@ function Credentials({ tech, onSaved }: { tech: any; onSaved: () => void }) {
   );
 }
 
+const ACCEPT = [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".png", ".jpg", ".jpeg", "application/pdf", "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "image/png", "image/jpeg"].join(",");
+function kindOf(ct: string): string {
+  if (ct === "application/pdf") return "PDF";
+  if (ct.includes("word") || ct === "application/msword") return "Word";
+  if (ct.includes("sheet") || ct === "application/vnd.ms-excel") return "Excel";
+  return "Image";
+}
+
 function Documents({ techId }: { techId: number }) {
   const { can } = useSession();
   const lists = useLists();
@@ -303,6 +314,7 @@ function Documents({ techId }: { techId: number }) {
     refetchInterval: (q) => ((q.state.data as any[] | undefined)?.some((d) => d.extraction_status === "queued") ? 3000 : false),
   });
   const [ct, setCt] = useState("");
+  const [viewing, setViewing] = useState<{ id: number; filename: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<unknown>(null);
   async function upload(file: File) {
@@ -311,6 +323,10 @@ function Documents({ techId }: { techId: number }) {
     const form = new FormData();
     form.append("file", file);
     if (ct) form.append("credential_type_id", ct);
+    if (file.size > 15 * 1024 * 1024) {
+      setBusy(false);
+      return setErr(new Error("Files must be 15 MB or smaller."));
+    }
     try {
       await api(`/technicians/${techId}/documents`, { method: "POST", form });
       toast("Document uploaded");
@@ -337,8 +353,8 @@ function Documents({ techId }: { techId: number }) {
             <Field label="This document is for">
               <select className="input" value={ct} onChange={(e) => setCt(e.target.value)}><option value="">Let AI suggest</option>{lists.data?.credential_types.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
             </Field>
-            <Field label="File" hint="PDF, PNG or JPEG up to 15 MB">
-              <input className="input" type="file" accept="application/pdf,image/png,image/jpeg" disabled={busy} onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
+            <Field label="File" hint="PDF, Word (.doc, .docx), Excel (.xls, .xlsx), PNG or JPEG, up to 15 MB. No macros or passwords.">
+              <input className="input" type="file" accept={ACCEPT} disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void upload(f); }} />
             </Field>
           </div>
           <ErrorBox error={err} />
@@ -349,7 +365,11 @@ function Documents({ techId }: { techId: number }) {
           {docs.data.map((d: any) => (
             <div key={d.id} className="item" style={{ cursor: "default", alignItems: "flex-start" }}>
               <div className="grow">
-                <a href="#" onClick={(e) => { e.preventDefault(); void openFile(`/documents/${d.id}/download`); }}>{d.filename}</a>
+                <div className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
+                  <span className={`doc-kind k-${kindOf(d.content_type)}`}>{kindOf(d.content_type)}</span>
+                  <a href="#" className="grow" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} onClick={(e) => { e.preventDefault(); setViewing({ id: d.id, filename: d.filename }); }}>{d.filename}</a>
+                  <button className="btn sm" onClick={() => setViewing({ id: d.id, filename: d.filename })}>View</button>
+                </div>
                 <div className="muted small">{(d.size_bytes / 1024).toFixed(0)} KB · uploaded {ago(d.uploaded_at)}</div>
                 {d.extraction_status === "queued" && <div className="small"><span className="spinner" /> Reading document…</div>}
                 {d.extraction_status === "blocked" && <div className="banner warn small">{d.extraction?.error}</div>}
@@ -367,6 +387,7 @@ function Documents({ techId }: { techId: number }) {
           ))}
         </div>
       )}
+      {viewing && <DocumentViewer docId={viewing.id} filename={viewing.filename} onClose={() => setViewing(null)} />}
     </div>
   );
 }

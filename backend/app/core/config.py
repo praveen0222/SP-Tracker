@@ -33,10 +33,14 @@ class Settings(BaseSettings):
     # --- auth ---
     auth_mode: Literal["entra", "local"] = "local"
     entra_tenant_id: str = ""
-    entra_api_client_id: str = ""  # app registration of this API (audience)
-    entra_spa_client_id: str = ""  # app registration of the web app (MSAL in the browser)
-    jwt_secret: str = "change-me-local-only"
-    jwt_ttl_minutes: int = 600
+    entra_client_id: str = ""  # the app registration (platform "Web") that signs users in
+    entra_client_secret: str = ""  # its client secret; the browser never sees it or any Microsoft token
+    # Sessions: the browser gets only an HttpOnly, Secure, SameSite=Strict cookie holding a signed JWT.
+    jwt_secret: str = "change-me-local-only"  # signs the session JWT; 32+ random characters in production
+    session_idle_minutes: int = 60  # signed out after this long without activity
+    session_max_hours: int = 12  # signed out after this long, active or not
+    login_max_failures: int = 5  # local sign-in: lock the account after this many wrong passwords
+    login_lock_minutes: int = 15
 
     # --- storage (credential documents) ---
     storage_backend: Literal["local", "azure_blob"] = "local"
@@ -45,6 +49,9 @@ class Settings(BaseSettings):
     azure_storage_connection_string: str = ""  # optional; managed identity used when empty
     azure_storage_container: str = "credential-documents"
     max_upload_mb: int = 15
+    # LibreOffice "soffice" turns Word/Excel files into page images for the viewer. Found on PATH when empty
+    # (installed in the Docker image). Without it, Word/Excel previews fall back to a simple HTML view.
+    office_converter_path: str = ""
 
     # --- email ---
     email_enabled: bool = False  # master switch: when false every e-mail is saved as "suppressed", nothing is sent
@@ -97,6 +104,10 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
     @property
+    def secure_cookies(self) -> bool:
+        return self.environment not in ("local", "test")
+
+    @property
     def ai_configured(self) -> bool:
         return self.ai_enabled and bool(self.azure_openai_endpoint)
 
@@ -108,6 +119,12 @@ class Settings(BaseSettings):
         problems = []
         if self.auth_mode != "entra":
             problems.append("AUTH_MODE must be 'entra' in production")
+        if not (self.entra_tenant_id and self.entra_client_id and self.entra_client_secret):
+            problems.append("ENTRA_TENANT_ID, ENTRA_CLIENT_ID and ENTRA_CLIENT_SECRET are required in production")
+        if len(self.jwt_secret) < 32 or "change-me" in self.jwt_secret:
+            problems.append("JWT_SECRET must be a random value of 32+ characters in production")
+        if not self.app_base_url.startswith("https://"):
+            problems.append("APP_BASE_URL must be https:// in production")
         if self.celery_always_eager:
             problems.append("CELERY_ALWAYS_EAGER must be false in production (use the worker)")
         if self.storage_backend != "azure_blob":

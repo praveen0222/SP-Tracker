@@ -115,7 +115,7 @@ Live counts on 15 Dec 2026: 498 technicians (472 Active, 345 Unassigned, 24 Pros
 │ frontend/ (React)  │ ─────────────► │ backend/ FastAPI (API) │──► DB: SQLite | Azure SQL
 │ Vite SPA, nginx    │ ◄───────────── │ rules, RBAC, audit     │
 └────────────────────┘                └──────────┬─────────────┘
-         ▲  Entra ID SSO (MSAL)                  │ enqueue
+         ▲  Entra ID SSO (server-side, cookie)   │ enqueue
          │                                ┌──────▼──────┐     ┌──────────────┐
          │                                │   Redis     │◄────│ Celery Beat  │ schedules
          │                                └──────┬──────┘     └──────────────┘
@@ -131,10 +131,10 @@ Live counts on 15 Dec 2026: 498 technicians (472 Active, 345 Unassigned, 24 Pros
 ### Stack (as built)
 | Layer | Choice | Why |
 |---|---|---|
-| Frontend | **React 19 + TypeScript + Vite**, React Router, TanStack Query, CSS-variable theme tokens ported from the wireframe, DOMPurify, MSAL | A separate SPA served by nginx; light/dark via tokens; server-side pagination built in. (The deck suggested Next.js; with a separate FastAPI backend a Vite SPA is simpler.) |
+| Frontend | **React 19 + TypeScript + Vite**, React Router, TanStack Query, CSS-variable theme tokens ported from the wireframe, DOMPurify | A separate SPA served by nginx; light/dark via tokens; server-side pagination built in. (The deck suggested Next.js; with a separate FastAPI backend a Vite SPA is simpler.) |
 | Backend | **Python 3.11+, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic** | Typed API, one ORM for both databases, migrations |
 | Jobs | **Celery 5 + Redis** (broker + result backend), **Celery Beat** | Scheduled and async work; Redis = Azure Cache for Redis in prod |
-| Auth | **Microsoft Entra ID (SSO)** via MSAL; local email/password for dev only | STERIS is a Microsoft shop (to be confirmed) |
+| Auth | **Microsoft Entra ID (SSO)**, signed in on the server (code flow + PKCE); the browser holds only an HttpOnly session cookie. Local email/password for dev only | STERIS is a Microsoft shop (to be confirmed) |
 | Files | Local volume (dev) → **Azure Blob Storage** (prod) | Credential documents |
 | Email | Console (dev) → **Azure Communication Services** | Nudges, renewal requests, combined report |
 | AI | **Azure OpenAI GPT-5** (`openai` SDK, `AzureOpenAI` client), MCP server (`mcp` SDK) | See §7 |
@@ -291,7 +291,7 @@ Teckgo/
 ├── wireframe/                 clickable HTML prototype
 ├── frontend/                  React + Vite + TS (npm run dev | build)
 │   ├── public/                logos, favicon, theme.js
-│   └── src/  App.tsx · api.ts · auth.ts (MSAL | local) · components/ (Shell, Assistant, ui) · pages/ (one per screen)
+│   └── src/  App.tsx · api.ts · auth.ts (cookie session; Microsoft or local) · components/ (Shell, Assistant, ui) · pages/ (one per screen)
 ├── backend/
 │   ├── app/
 │   │   ├── api/v1/            auth, operations, accounts, documents, admin, chat
@@ -318,7 +318,7 @@ Teckgo/
 ```
 
 ### API (v1, as built)
-`/auth/config` · `/auth/login` (local only) · `/me` (+`/preferences`) · `/dashboard` · `/technicians` (+`/{id}`, `/credentials/{type}`, `/documents`, `/activity`) · `/placements` (+`/status`, `/renewal`, `/renewal-request`, `/replacement`) · `/renewals` · `/accounts` (+`/contacts`) · `/requisitions` (+`/matches`) · `/leads` (+`/stage`) · `/onboarding` (+`/nudge`) · `/rdo` · `/notes` · `/alerts` · `/documents/{id}` (+`/download`, `/extract`) · `/reports/activity|business` · `/admin/users|lists|settings/thresholds|notifier(+/preview, /send-now)|jobs|ai-usage|audit|notifications` · `/assistant/status|messages|sessions|actions(+confirm/cancel)`
+`/auth/config` · `/auth/login` (local only) · `/auth/microsoft/start|callback` · `/auth/logout` · `/me` (+`/preferences`) · `/dashboard` · `/technicians` (+`/{id}`, `/credentials/{type}`, `/documents`, `/activity`) · `/placements` (+`/status`, `/renewal`, `/renewal-request`, `/replacement`) · `/renewals` · `/accounts` (+`/contacts`) · `/requisitions` (+`/matches`) · `/leads` (+`/stage`) · `/onboarding` (+`/nudge`) · `/rdo` · `/notes` · `/alerts` · `/documents/{id}` (+`/view`, `/view/pages/{n}`, `/extract`; view only, no download) · `/reports/activity|business` · `/admin/users|lists|settings/thresholds|notifier(+/preview, /send-now)|jobs|ai-usage|audit|notifications` · `/assistant/status|messages|sessions|actions(+confirm/cancel)`
 
 ## 10. Delivery phases
 

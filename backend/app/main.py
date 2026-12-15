@@ -21,8 +21,8 @@ app = FastAPI(title=f"{settings.app_name} API", version="1.0.0",
               docs_url="/api/docs" if settings.environment != "prod" else None,
               openapi_url="/api/openapi.json" if settings.environment != "prod" else None)
 
-app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list, allow_credentials=False,
-                   allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Authorization", "Content-Type"])
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list, allow_credentials=True,
+                   allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Content-Type", "X-CSRF-Token"])
 
 
 @app.middleware("http")
@@ -32,8 +32,15 @@ async def security_headers(request: Request, call_next):  # noqa: ANN001, ANN201
     resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Referrer-Policy", "no-referrer")
     resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-    if request.url.path.startswith("/api/") and "cache-control" not in resp.headers:
-        resp.headers["Cache-Control"] = "no-store"
+    resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+    resp.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+    resp.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+    if request.url.path.startswith("/api/"):
+        # API answers are data, never pages: nothing in them may run or be framed, and nothing is cached.
+        resp.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+        if "cache-control" not in resp.headers:
+            resp.headers["Cache-Control"] = "no-store"
+            resp.headers["Pragma"] = "no-cache"
     return resp
 
 

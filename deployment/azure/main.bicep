@@ -19,10 +19,19 @@ param prefix string = 'sptracker'
 @description('Image tag pushed to the registry (see deployment/README.md).')
 param imageTag string = 'latest'
 
-@description('Microsoft Entra tenant and app registrations used for sign-in.')
+@description('Microsoft Entra tenant used for sign-in.')
 param entraTenantId string = tenant().tenantId
-param entraApiClientId string
-param entraSpaClientId string
+
+@description('Client ID of the "SP Tracker" app registration (platform: Web). The API signs people in with it.')
+param entraClientId string
+
+@description('Client secret of that app registration. Stored in Key Vault; the browser never sees it.')
+@secure()
+param entraClientSecret string
+
+@description('Signs the session cookie. Pass a fixed random value (32+ characters) to keep people signed in across deployments; the default is new on every deployment, which signs everyone out.')
+@secure()
+param jwtSecret string = '${newGuid()}${newGuid()}'
 
 @description('Existing Azure OpenAI endpoint and GPT-5 deployment name.')
 param openAiEndpoint string
@@ -245,6 +254,18 @@ resource secretGraph 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (!empty
   properties: { value: graphClientSecret }
 }
 
+resource secretEntra 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
+  parent: kv
+  name: 'entra-client-secret'
+  properties: { value: entraClientSecret }
+}
+
+resource secretJwt 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
+  parent: kv
+  name: 'jwt-secret'
+  properties: { value: jwtSecret }
+}
+
 resource secretMcp 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
   parent: kv
   name: 'mcp-api-keys'
@@ -292,8 +313,9 @@ var baseEnv = [
   { name: 'AZURE_CLIENT_ID', value: identity.properties.clientId }
   { name: 'AUTH_MODE', value: 'entra' }
   { name: 'ENTRA_TENANT_ID', value: entraTenantId }
-  { name: 'ENTRA_API_CLIENT_ID', value: entraApiClientId }
-  { name: 'ENTRA_SPA_CLIENT_ID', value: entraSpaClientId }
+  { name: 'ENTRA_CLIENT_ID', value: entraClientId }
+  { name: 'ENTRA_CLIENT_SECRET', secretRef: 'entra-client-secret' }
+  { name: 'JWT_SECRET', secretRef: 'jwt-secret' }
   { name: 'STORAGE_BACKEND', value: 'azure_blob' }
   { name: 'AZURE_STORAGE_ACCOUNT_URL', value: storage.properties.primaryEndpoints.blob }
   { name: 'AZURE_STORAGE_CONTAINER', value: docsContainer.name }
@@ -317,6 +339,8 @@ var baseSecrets = [
   { name: 'redis-url', keyVaultUrl: secretRedis.properties.secretUri, identity: identity.id }
   { name: 'acs-connection-string', keyVaultUrl: secretAcs.properties.secretUri, identity: identity.id }
   { name: 'mcp-api-keys', keyVaultUrl: secretMcp.properties.secretUri, identity: identity.id }
+  { name: 'entra-client-secret', keyVaultUrl: secretEntra.properties.secretUri, identity: identity.id }
+  { name: 'jwt-secret', keyVaultUrl: secretJwt.properties.secretUri, identity: identity.id }
 ]
 var secrets = concat(baseSecrets, empty(graphClientSecret) ? [] : [
   { name: 'graph-client-secret', keyVaultUrl: secretGraph!.properties.secretUri, identity: identity.id }
@@ -403,6 +427,7 @@ resource web 'Microsoft.App/containerApps@2024-03-01' = {
 }
 
 output webUrl string = 'https://${web.properties.configuration.ingress.fqdn}'
+output entraRedirectUri string = 'https://${webFqdn}/api/v1/auth/microsoft/callback'
 output mcpUrl string = 'https://${mcp.properties.configuration.ingress.fqdn}/mcp'
 output registry string = acr.properties.loginServer
 output identityClientId string = identity.properties.clientId

@@ -38,9 +38,11 @@ def _run(job: str, trigger: str, fn: Callable) -> dict:  # noqa: ANN001
 def daily_maintenance(trigger: str = "schedule") -> dict:
     from app.domain.alerts import refresh_alerts
     from app.domain.ops import roll_statuses
+    from app.services.sessions import purge
 
     return _run("daily_maintenance", trigger,
-                lambda db: {"statuses": roll_statuses(db, SYSTEM), "alerts": refresh_alerts(db)})
+                lambda db: {"statuses": roll_statuses(db, SYSTEM), "alerts": refresh_alerts(db),
+                            "old_sessions_removed": purge(db)})
 
 
 @celery.task(name="app.worker.tasks.notifier_tick")

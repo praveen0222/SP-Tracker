@@ -87,14 +87,22 @@ def test_upload_rejects_fake_pdf_and_accepts_real(client, recruiter):
     bad = client.post(f"/api/v1/technicians/{t['id']}/documents", headers=recruiter,
                       files={"file": ("cert.pdf", b"MZ\x90\x00 not a pdf", "application/pdf")})
     assert bad.status_code == 415
-    pdf = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF"
+    from tests.conftest import make_pdf
+
+    pdf = make_pdf(2)
     ok = client.post(f"/api/v1/technicians/{t['id']}/documents", headers=recruiter,
                      files={"file": ("../../etc/cert.pdf", pdf, "application/pdf")}, data={"extract": "false"})
     assert ok.status_code == 201, ok.text
     doc = ok.json()
     assert "/" not in doc["filename"]
-    dl = client.get(f"/api/v1/documents/{doc['id']}/download", headers=recruiter)
-    assert dl.status_code == 200 and dl.content == pdf
+    # view-only: there is no download route; pages come back as watermarked images, never the file
+    assert client.get(f"/api/v1/documents/{doc['id']}/download", headers=recruiter).status_code == 404
+    v = client.get(f"/api/v1/documents/{doc['id']}/view", headers=recruiter).json()
+    assert v["kind"] == "pages" and v["pages"] == 2
+    pg = client.get(f"/api/v1/documents/{doc['id']}/view/pages/1", headers=recruiter)
+    assert pg.status_code == 200 and pg.content.startswith(b"\x89PNG") and pdf not in pg.content
+    assert "no-store" in pg.headers["cache-control"] and "attachment" not in pg.headers["content-disposition"]
+    assert client.get(f"/api/v1/documents/{doc['id']}/view/pages/2", headers=recruiter).status_code == 404
 
 
 def test_notifier_disabled_by_default(client, admin):
@@ -126,7 +134,7 @@ def test_notifier_sends_when_enabled(db, monkeypatch):
     monkeypatch.setattr(get_settings(), "notifier_enabled", True)
     monkeypatch.setattr(get_settings(), "email_enabled", True)
     out = notifier.send_report(db, SYSTEM, trigger="manual")
-    n = db.get(Notification, out["notification_id"])
+    n = db.get(Notification, out["notification_ids"][0])
     db.refresh(n)
     assert n.status == "sent" and n.kind == "report"
 

@@ -86,8 +86,9 @@ def test_chat_blocks_injection_and_logs(client, recruiter, fake_llm):
 
 
 def _admin(client):
-    r = client.post("/api/v1/auth/login", json={"email": "admin@example.com", "password": "ChangeMe!123"})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    from tests.conftest import _login
+
+    return _login(client, "admin@example.com")
 
 
 def test_chat_read_tool_then_html_answer(client, recruiter, fake_llm):

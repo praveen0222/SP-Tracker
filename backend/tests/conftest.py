@@ -47,9 +47,32 @@ def client():
 
 
 def _login(client: TestClient, email: str) -> dict:
+    """Signs in and returns the headers a browser would send: the session cookie and the CSRF token.
+    The shared client's cookie jar is cleared so each test chooses its user explicitly."""
+    from app.api.v1.auth import login_limiter
+
+    login_limiter.hits.clear()  # every test signs in from the same address
     r = client.post("/api/v1/auth/login", json={"email": email, "password": "ChangeMe!123"})
     assert r.status_code == 200, r.text
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    cookie = r.cookies.get("spt_session")
+    assert cookie and "access_token" not in r.json()
+    client.cookies.clear()
+    return {"Cookie": f"spt_session={cookie}", "X-CSRF-Token": r.json()["csrf_token"]}
+
+
+def make_pdf(pages: int = 1) -> bytes:
+    """A real (blank) PDF, built with PDFium."""
+    import io
+
+    import pypdfium2 as pdfium
+
+    doc = pdfium.PdfDocument.new()
+    for _ in range(pages):
+        doc.new_page(612, 792)
+    out = io.BytesIO()
+    doc.save(out)
+    doc.close()
+    return out.getvalue()
 
 
 @pytest.fixture(scope="session")
