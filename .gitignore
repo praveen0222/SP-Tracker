@@ -1,0 +1,86 @@
+# =============================================================================
+#  SP Traveler Tracker: files that must never be committed
+# =============================================================================
+
+# ---- secrets and environment files ------------------------------------------
+# Real settings live in deployment/.env (copied from a template).
+.env
+.env.*
+**/.env
+**/.env.*
+# Templates with no secrets ARE committed:
+!deployment/.env.example
+!deployment/.env.local
+!deployment/.env.azure
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.publishsettings
+secrets.json
+local.settings.json
+
+# ---- client / confidential source material ----------------------------------
+# Discovery deck from the client; keep it out of the (public) repository.
+SP-Traveler-Tracker-Discovery.pdf
+*Discovery*.pdf
+
+# ---- local data (SQLite database, uploaded documents) -----------------------
+backend/data/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+uploads/
+
+# ---- Python -----------------------------------------------------------------
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ---- Node / frontend --------------------------------------------------------
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---- Azure / infrastructure build output ------------------------------------
+.azure/
+deployment/azure/*.json
+!deployment/azure/main.parameters.json
+*.bicep.json
+
+# ---- editors and tools ------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+.claude/settings.local.json
+
+# ---- operating system and Office --------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+
+# ---- logs -------------------------------------------------------------------
+*.log
+logs/

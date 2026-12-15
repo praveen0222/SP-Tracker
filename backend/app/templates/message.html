@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>{{ subject }}</title></head>
+<body style="margin:0;background:#f4f6f9;font-family:Segoe UI,Arial,sans-serif;color:#16202c">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden">
+  <tr><td style="background:#016ac9;height:6px"></td></tr>
+  <tr><td style="padding:24px;font-size:15px;line-height:1.55">
+    {% for para in paragraphs %}<p style="margin:0 0 12px">{{ para }}</p>{% endfor %}
+    {% if action_url %}<p style="margin:18px 0 0"><a href="{{ action_url }}" style="display:inline-block;background:#016ac9;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">{{ action_label }}</a></p>{% endif %}
+  </td></tr>
+  <tr><td style="padding:0 24px 20px;font-size:12px;color:#5d6877">Sent by {{ sender_name }} via {{ app_name }}.</td></tr>
+</table></td></tr></table>
+</body></html>

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": { "value": "eastus2" },
+    "prefix": { "value": "sptracker" },
+    "imageTag": { "value": "latest" },
+    "entraApiClientId": { "value": "<api-app-registration-client-id>" },
+    "entraSpaClientId": { "value": "<web-app-registration-client-id>" },
+    "openAiEndpoint": { "value": "https://<your-openai-resource>.openai.azure.com" },
+    "openAiDeployment": { "value": "gpt-5" },
+    "openAiResourceName": { "value": "" },
+    "contentSafetyEndpoint": { "value": "" },
+    "seedAdminEmail": { "value": "<first-admin@company.com>" },
+    "notifierEnabled": { "value": false },
+    "notifierAutoSend": { "value": false }
+  }
+}
