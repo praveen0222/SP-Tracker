@@ -191,6 +191,8 @@ function Notifier() {
   }
   return (
     <div className="stack">
+      {!env.email_enabled && <div className="banner warn"><div><b>Outgoing e-mail is switched off for this environment.</b><div className="small">Every e-mail (report, renewal requests, reminders) is saved but not sent. To send, set EMAIL_ENABLED=true and choose EMAIL_PROVIDER (acs or graph).</div></div></div>}
+      {env.email_redirect_to && <div className="banner info"><div className="small"><b>Test mode:</b> every e-mail goes to {env.email_redirect_to} instead of the real recipients (EMAIL_REDIRECT_TO).</div></div>}
       {!env.notifier_enabled && <div className="banner warn"><div><b>The notifier is switched off for this environment.</b><div className="small">You can configure and preview the report. To send it, set NOTIFIER_ENABLED=true (and NOTIFIER_AUTO_SEND=true for scheduled sending) in the environment.</div></div></div>}
       <div className="split">
         <form className="card pad form" onSubmit={save}>
@@ -221,13 +223,15 @@ function Notifier() {
             <dt>Environment</dt><dd>{env.notifier_enabled ? <Pill kind="p-ok">Enabled</Pill> : <Pill>Disabled</Pill>} {env.notifier_auto_send ? <Pill kind="p-ok">Auto-send allowed</Pill> : <Pill>Auto-send off</Pill>}</dd>
             <dt>Automatic sending</dt><dd>{st.data.effective_auto_send ? "On" : "Off"}</dd>
             <dt>Last sent</dt><dd>{usDate(f.last_sent_on)}</dd>
-            <dt>Email provider</dt><dd>{env.email_provider === "acs" ? "Azure Communication Services" : "Console (development)"}</dd>
+            <dt>Outgoing e-mail</dt><dd>{env.email_enabled ? <Pill kind="p-ok">On</Pill> : <Pill>Off</Pill>}</dd>
+            <dt>Email provider</dt><dd>{env.email_provider === "acs" ? "Azure Communication Services" : env.email_provider === "graph" ? "Microsoft 365 mailbox" : "Console (development)"}</dd>
+            <dt>Sent from</dt><dd>{env.email_sender}</dd>
             <dt>Recipients</dt><dd>{st.data.recipients_resolved.length ? st.data.recipients_resolved.join(", ") : "None yet"}</dd>
           </dl>
           <div className="row">
             <button className="btn" onClick={() => get<string>("/admin/notifier/preview").then(setPreview, setErr)}>Preview</button>
             <button className="btn pri" disabled={!env.notifier_enabled} title={env.notifier_enabled ? "" : "Enable NOTIFIER_ENABLED to send"}
-              onClick={() => post("/admin/notifier/send-now").then((r) => { toast(`Report sent to ${r.recipients.length} recipient(s)`); void st.refetch(); }, setErr)}>Send now</button>
+              onClick={() => post("/admin/notifier/send-now").then((r) => { toast(r.email_enabled ? `Report sent to ${r.recipients.length} recipient(s)` : "Report saved (e-mail is switched off)"); void st.refetch(); }, setErr)}>Send now</button>
           </div>
         </div>
       </div>

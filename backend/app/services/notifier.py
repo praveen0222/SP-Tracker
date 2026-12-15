@@ -107,7 +107,7 @@ def send_report(db: Session, actor: Actor, trigger: str = "manual") -> dict:
     from app.worker.tasks import send_notification
 
     send_notification.delay(n.id)
-    return {"notification_id": n.id, "recipients": to, "subject": subject}
+    return {"notification_id": n.id, "recipients": to, "subject": subject, "email_enabled": s.email_enabled}
 
 
 def due_now(db: Session, now: datetime | None = None) -> bool:

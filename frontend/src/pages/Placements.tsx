@@ -232,6 +232,7 @@ export function RenewalForm({ p, onDone, onError }: FormProps) {
 }
 
 function RenewalEmail({ p, onDone, onError }: FormProps) {
+  const { config } = useSession();
   const draft = useQuery({ queryKey: ["renewal-draft", p.id], queryFn: () => get(`/placements/${p.id}/renewal-request`) });
   const [subject, setSubject] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -241,10 +242,11 @@ function RenewalEmail({ p, onDone, onError }: FormProps) {
   return (
     <div className="card pad stack" style={{ marginTop: 16 }}>
       <h3>Ask the customer to renew</h3>
+      {!config.email_enabled && <div className="banner warn small">This environment has e-mail switched off (EMAIL_ENABLED=false). The message is saved, but not sent.</div>}
       <p className="small muted">To: {d.to.length ? d.to.join(", ") : "no renewal contact on this account"} {d.cc.length > 0 && `· Cc: ${d.cc.join(", ")}`}</p>
       <Field label="Subject"><input className="input" value={subject ?? d.subject} onChange={(e) => setSubject(e.target.value)} /></Field>
       <Field label="Message"><textarea className="input" rows={8} value={message ?? d.message} onChange={(e) => setMessage(e.target.value)} /></Field>
-      <div><button className="btn pri" disabled={!d.to.length} onClick={() => post(`/placements/${p.id}/renewal-request`, { subject: subject ?? d.subject, message: message ?? d.message }).then(() => onDone("Renewal request sent"), onError)}>Send</button></div>
+      <div><button className="btn pri" disabled={!d.to.length} onClick={() => post(`/placements/${p.id}/renewal-request`, { subject: subject ?? d.subject, message: message ?? d.message }).then((r) => onDone(r.email_enabled ? "Renewal request sent" : "Renewal request saved (e-mail is switched off)"), onError)}>Send</button></div>
     </div>
   );
 }

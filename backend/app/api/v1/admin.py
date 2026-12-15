@@ -34,6 +34,7 @@ from app.models import (
     Tag,
     User,
 )
+from app.services import email as email_service
 from app.services import notifier
 from app.services.audit import audit
 
@@ -234,7 +235,7 @@ def _notifier_state(db: Session) -> dict:
     s = get_settings()
     cfg = get_setting(db, "notifier")
     return {"config": cfg, "env": {"notifier_enabled": s.notifier_enabled, "notifier_auto_send": s.notifier_auto_send,
-                                   "email_provider": s.email_provider},
+                                   **email_service.status()},
             "effective_auto_send": bool(s.notifier_enabled and s.notifier_auto_send and cfg.get("auto_send")),
             "recipients_resolved": notifier.recipients(db), "timezone": s.app_timezone}
 

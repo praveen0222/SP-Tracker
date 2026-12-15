@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.rbac import Actor
 from app.core.timeutil import now_utc, us_date
 from app.domain.errors import DomainError
@@ -53,7 +54,8 @@ def nudge_onboarding(db: Session, actor: Actor, onb_id: int, data: NudgeRequest)
     audit(db, actor, "onboarding", o.id, "nudged", f"Nudge e-mailed to {o.technician.full_name}")
     db.commit()
     _dispatch(n.id)
-    return {"notification_id": n.id, "to": o.technician.full_name, "subject": subject}
+    return {"notification_id": n.id, "to": o.technician.full_name, "subject": subject,
+            "email_enabled": get_settings().email_enabled}
 
 
 def default_renewal(p: Placement, sender: str) -> tuple[str, str]:
@@ -86,4 +88,4 @@ def send_renewal_request(db: Session, actor: Actor, pid: int, data: NudgeRequest
     if p.renewal_stage in (None, "Due"):
         set_renewal_stage(db, actor, p.id, RenewalChange(stage="Asked customer"))
     _dispatch(n.id)
-    return {"notification_id": n.id, "to": to, "subject": subject}
+    return {"notification_id": n.id, "to": to, "subject": subject, "email_enabled": get_settings().email_enabled}

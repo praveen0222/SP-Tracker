@@ -13,6 +13,11 @@
     "contentSafetyEndpoint": { "value": "" },
     "seedAdminEmail": { "value": "<first-admin@company.com>" },
     "notifierEnabled": { "value": false },
-    "notifierAutoSend": { "value": false }
+    "notifierAutoSend": { "value": false },
+    "emailEnabled": { "value": false },
+    "emailProvider": { "value": "acs" },
+    "emailSenderAddress": { "value": "" },
+    "graphClientId": { "value": "" },
+    "emailRedirectTo": { "value": "" }
   }
 }

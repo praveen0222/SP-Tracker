@@ -17,7 +17,7 @@ Azure only, US region (default **East US 2**). One Bicep template creates everyt
 - Azure SQL (serverless, Microsoft Entra sign-in only)
 - Storage account (private Blob container `credential-documents`)
 - Azure Cache for Redis (TLS)
-- Azure Communication Services email
+- Azure Communication Services email (or a company Microsoft 365 mailbox, section 6A)
 - Key Vault
 
 The apps reach SQL, Blob, ACR and Azure OpenAI through the **managed identity**, so they store no passwords.
@@ -168,10 +168,11 @@ The Container Apps get their settings from Bicep. You do **not** upload a `.env`
 
 | Setting | Set by | To change it |
 |---|---|---|
-| `ENVIRONMENT=prod`, `AUTH_MODE=entra`, `DB_ENGINE=azuresql`, `STORAGE_BACKEND=azure_blob`, `EMAIL_PROVIDER=acs`, `CELERY_ALWAYS_EAGER=false` | fixed in Bicep | Don't. Production refuses to start without these. |
-| `AZURE_SQL_SERVER`, `AZURE_STORAGE_ACCOUNT_URL`, `AZURE_CLIENT_ID`, `REDIS_URL`, `ACS_CONNECTION_STRING`, `EMAIL_SENDER` | Bicep, from the resources it creates | Nothing to do |
+| `ENVIRONMENT=prod`, `AUTH_MODE=entra`, `DB_ENGINE=azuresql`, `STORAGE_BACKEND=azure_blob`, `CELERY_ALWAYS_EAGER=false` | fixed in Bicep | Don't. Production refuses to start without these. |
+| `AZURE_SQL_SERVER`, `AZURE_STORAGE_ACCOUNT_URL`, `AZURE_CLIENT_ID`, `REDIS_URL`, `ACS_CONNECTION_STRING` | Bicep, from the resources it creates | Nothing to do |
 | `APP_BASE_URL`, `CORS_ORIGINS` | Bicep (`webUrl`) | Edit `webFqdn` in `main.bicep` when you add a custom domain |
-| `ENTRA_*`, `AZURE_OPENAI_*`, `CONTENT_SAFETY_ENDPOINT`, `SEED_ADMIN_EMAIL`, `NOTIFIER_*` | parameters file | Edit `main.parameters.json` and deploy again |
+| `ENTRA_*`, `AZURE_OPENAI_*`, `CONTENT_SAFETY_ENDPOINT`, `SEED_ADMIN_EMAIL`, `NOTIFIER_*`, `EMAIL_ENABLED`, `EMAIL_PROVIDER`, `EMAIL_SENDER`, `EMAIL_REDIRECT_TO`, `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID` | parameters file (see 6A) | Edit `main.parameters.json` and deploy again |
+| `GRAPH_CLIENT_SECRET` | `graphClientSecret` parameter (secret, stored in Key Vault) | Deploy again with `-p graphClientSecret=...`. Never put it in the parameters file. |
 | `MCP_API_KEYS` | `mcpApiKeys` parameter (secret) | Deploy again with `-p mcpApiKeys=...` |
 | AI limits, `LOG_LEVEL`, `MAX_UPLOAD_MB`, etc. | defaults in the code | Add them to `commonEnv` in `main.bicep`, or for a quick test: `az containerapp update -n api-<prefix> -g rg-sptracker --set-env-vars LOG_LEVEL=DEBUG` (a later Bicep deployment overwrites it) |
 
@@ -185,6 +186,50 @@ The Container Apps get their settings from Bicep. You do **not** upload a `.env`
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 # then: -p mcpApiKeys="<key>:<user@company.com>,<key2>:<other@company.com>"
 ```
+
+---
+
+## 6A. Outgoing e-mail (nudges, renewal requests, report)
+
+E-mail is **off by default** (`emailEnabled=false`). While it is off, every e-mail the app would send is saved under the record with the status *suppressed* and nothing leaves Azure. The app shows "e-mail is switched off" in the nudge and renewal drawers and on **Admin → Notifier**.
+
+Choose how e-mail is sent with `emailProvider`:
+
+| `emailProvider` | Sends from | Who sets it up |
+|---|---|---|
+| `acs` (default) | `DoNotReply@<Azure-managed domain>`, or a company domain you verify in **Email Communication Services → Provision domains** | Bicep creates everything |
+| `graph` | A company Microsoft 365 mailbox, e.g. `sp-tracker@company.com`. Replies and Sent Items live in that mailbox. | STERIS IT (steps below) |
+
+**What STERIS IT provides for `graph`:**
+
+1. **A mailbox.** A shared mailbox is fine (no licence). → `emailSenderAddress`
+2. **An app registration** in the company tenant: API permissions → Microsoft Graph → **Application** → `Mail.Send`, then **Grant admin consent**. → `graphClientId` (and `graphTenantId` if it is not the tenant you deploy into)
+3. **A client secret** for it (Certificates & secrets → New client secret). → `graphClientSecret`. Or leave the secret empty and grant `Mail.Send` to the managed identity (`identityPrincipalId`) instead.
+4. **An application access policy**, so the app can send only as that one mailbox (without it, `Mail.Send` allows sending as anyone). In Exchange Online PowerShell:
+
+   ```powershell
+   New-ApplicationAccessPolicy -AppId <client-id> -PolicyScopeGroupId <mailbox or mail-enabled group> -AccessRight RestrictAccess -Description "SP Tracker mail"
+   Test-ApplicationAccessPolicy -AppId <client-id> -Identity <mailbox>   # should say Granted
+   ```
+
+**Turn it on** (parameters file, then deploy again):
+
+```jsonc
+"emailEnabled":       { "value": true },
+"emailProvider":      { "value": "graph" },
+"emailSenderAddress": { "value": "sp-tracker@company.com" },
+"graphClientId":      { "value": "<client-id>" },
+"emailRedirectTo":    { "value": "" }
+```
+
+```powershell
+az deployment group create -g rg-sptracker -f deployment/azure/main.bicep `
+  -p "@deployment/azure/main.parameters.json" -p graphClientSecret="<secret>"
+```
+
+**Test safely first:** set `emailRedirectTo` to your own address. Every e-mail then goes only to you, with `[TEST, meant for ...]` in the subject. Clear it before go-live.
+
+Check the result in **Admin → Notifier → Status** (Outgoing e-mail On, provider, Sent from) and in the history of each nudge or renewal (sent / failed with the reason).
 
 ---
 
@@ -206,7 +251,8 @@ az deployment group create -g rg-sptracker -f deployment/azure/main.bicep -p "@d
 ## 8. Go-live checklist
 
 - [ ] Web redirect URI = `webUrl` (or the custom domain) on the web app registration.
-- [ ] Company email domain verified in **Email Communication Services → Provision domains**, then `EMAIL_SENDER` updated (edit `main.bicep`). The default is an Azure-managed domain.
+- [ ] E-mail decided (section 6A): `emailProvider` = `acs` with a verified company domain, or `graph` with the STERIS mailbox, app registration, consent and access policy in place. Tested with `emailRedirectTo`, which is then cleared.
+- [ ] `emailEnabled=true` once the business agrees that people should receive e-mails.
 - [ ] Custom domain and certificate added to `web-<prefix>` (Container App → Custom domains), with `APP_BASE_URL`/`CORS_ORIGINS` and the redirect URI updated.
 - [ ] Content Safety endpoint set (recommended).
 - [ ] Notifier still off, or switched on with the business's agreement: `notifierEnabled=true` allows manual send, and `notifierAutoSend=true` allows scheduled sending. Then tick **Send automatically** in Admin → Notifier.
@@ -226,7 +272,11 @@ az deployment group create -g rg-sptracker -f deployment/azure/main.bicep -p "@d
 | API returns 401 after a successful Microsoft sign-in | API registration not on v2 tokens (step 1A.3), wrong `entraApiClientId`, or the user hasn't been invited in Admin → Users. |
 | Assistant says AI is not configured | `openAiEndpoint` empty, or the identity lacks **Cognitive Services OpenAI User** on the OpenAI resource. |
 | `Login failed for user '<token-identified principal>'` | Azure SQL Entra admin not set to the identity. Deploy again; the template sets it. |
-| Emails not delivered | Sender domain not verified or not connected to ACS; or the recipient domain rejects the Azure-managed domain. |
+| E-mails show *suppressed* | `emailEnabled` is false. Expected until go-live (section 6A). |
+| E-mails show *failed*: `Microsoft Graph refused the e-mail (403)` | `Mail.Send` admin consent missing, or the application access policy doesn't include the sender mailbox. Run `Test-ApplicationAccessPolicy`. |
+| *failed*: `(401)` or a sign-in error | Wrong `graphTenantId`/`graphClientId`, or the client secret expired. Create a new secret and deploy with `-p graphClientSecret=...`. |
+| *failed*: `(404)` / `ErrorInvalidUser` | `emailSenderAddress` isn't a mailbox in that tenant. |
+| E-mails sent (ACS) but not delivered | Sender domain not verified or not connected to ACS; or the recipient domain rejects the Azure-managed domain. |
 | Jobs never run | Check `worker-<prefix>` logs (`az containerapp logs show -n worker-<prefix> -g rg-sptracker`). It needs 1 running replica. |
 
 Logs for any app: `az containerapp logs show -n api-<prefix> -g rg-sptracker --follow`, or open Log Analytics in the portal.

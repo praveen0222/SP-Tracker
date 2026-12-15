@@ -10,6 +10,7 @@ export interface AuthConfig {
   app_name: string;
   timezone: string;
   ai_enabled: boolean;
+  email_enabled: boolean;
 }
 
 const KEY = "spt-token";

@@ -181,7 +181,7 @@ npm run build              # production build into frontend/dist
 | Sign-in fails with the demo users | The sample data wasn't loaded. Run `python -m app.seed --sample`. |
 | `Unsafe production configuration` on start | `ENVIRONMENT=prod` is set in `.env`. Use `local` on your PC. |
 | No Assistant button | `AZURE_OPENAI_ENDPOINT` is empty, or `AI_ENABLED=false`. Restart the API after changing `.env`. |
-| Emails don't arrive | Expected locally: `EMAIL_PROVIDER=console` prints them in the API terminal. |
+| Emails don't arrive / show *suppressed* | Expected locally. `EMAIL_ENABLED=false` saves them without sending. Set `EMAIL_ENABLED=true` with `EMAIL_PROVIDER=console` to see them printed in the API terminal. |
 | Notifier "Send now" is greyed out | Expected: `NOTIFIER_ENABLED=false`. Set it to `true` to test sending. |
 | Port 8000 or 5173 already in use | Stop the other process, or use `--port 8010` and `$env:VITE_API_PROXY="http://localhost:8010"`. |
 | Celery worker hangs on Windows | Add `--pool=solo`. |

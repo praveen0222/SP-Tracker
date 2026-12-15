@@ -82,6 +82,7 @@ export default function Onboarding() {
 }
 
 function NudgeDrawer({ o, onClose }: { o: any; onClose: () => void }) {
+  const { config } = useSession();
   const draft = useQuery({ queryKey: ["nudge", o.id], queryFn: () => get(`/onboarding/${o.id}/nudge`) });
   const [subject, setSubject] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -92,9 +93,10 @@ function NudgeDrawer({ o, onClose }: { o: any; onClose: () => void }) {
   return (
     <Drawer title={`Nudge ${o.technician.name}`} sub={d ? `To: ${d.to.join(", ") || "no email on file"}` : undefined} onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn pri" disabled={!d?.to.length}
-        onClick={() => post(`/onboarding/${o.id}/nudge`, { subject: subject ?? d.subject, message: message ?? d.message }).then(() => { toast("Reminder sent"); void qc.invalidateQueries(); onClose(); }, setErr)}>Send</button></>}>
+        onClick={() => post(`/onboarding/${o.id}/nudge`, { subject: subject ?? d.subject, message: message ?? d.message }).then((r) => { toast(r.email_enabled ? "Reminder sent" : "Reminder saved (e-mail is switched off)"); void qc.invalidateQueries(); onClose(); }, setErr)}>Send</button></>}>
       {draft.isLoading ? <Loading /> : d && (
         <div className="stack">
+          {!config.email_enabled && <div className="banner warn small">This environment has e-mail switched off (EMAIL_ENABLED=false). The message is saved, but not sent.</div>}
           <Field label="Subject"><input className="input" value={subject ?? d.subject} onChange={(e) => setSubject(e.target.value)} /></Field>
           <Field label="Message"><textarea className="input" rows={10} value={message ?? d.message} onChange={(e) => setMessage(e.target.value)} /></Field>
         </div>

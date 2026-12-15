@@ -24,7 +24,7 @@ def auth_config() -> dict:
     s = get_settings()
     return {"mode": s.auth_mode, "tenant_id": s.entra_tenant_id or None, "api_client_id": s.entra_api_client_id or None,
             "spa_client_id": s.entra_spa_client_id or None, "app_name": s.app_name, "timezone": s.app_timezone,
-            "ai_enabled": s.ai_configured}
+            "ai_enabled": s.ai_configured, "email_enabled": s.email_enabled}
 
 
 class LoginIn(BaseModel):

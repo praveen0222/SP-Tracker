@@ -124,6 +124,7 @@ def test_notifier_sends_when_enabled(db, monkeypatch):
     from app.services import notifier
 
     monkeypatch.setattr(get_settings(), "notifier_enabled", True)
+    monkeypatch.setattr(get_settings(), "email_enabled", True)
     out = notifier.send_report(db, SYSTEM, trigger="manual")
     n = db.get(Notification, out["notification_id"])
     db.refresh(n)

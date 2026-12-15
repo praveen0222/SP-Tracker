@@ -47,10 +47,15 @@ class Settings(BaseSettings):
     max_upload_mb: int = 15
 
     # --- email ---
-    email_provider: Literal["console", "acs"] = "console"
+    email_enabled: bool = False  # master switch: when false every e-mail is saved as "suppressed", nothing is sent
+    email_provider: Literal["console", "acs", "graph"] = "console"
+    email_sender: str = "DoNotReply@example.com"  # ACS sender address, or the Microsoft 365 mailbox for graph
+    email_redirect_to: str = ""  # testing: send every e-mail to this address instead of the real recipients
     acs_connection_string: str = ""
     acs_endpoint: str = ""  # managed identity alternative: https://<name>.communication.azure.com
-    email_sender: str = "DoNotReply@example.com"
+    graph_tenant_id: str = ""  # Microsoft 365 tenant of the mailbox (graph provider)
+    graph_client_id: str = ""  # app registration with the Mail.Send application permission
+    graph_client_secret: str = ""  # empty -> managed identity (needs Mail.Send granted to the identity)
 
     # --- notifier (combined report email) ---
     notifier_enabled: bool = False  # master switch: no report email leaves the system when false
@@ -109,6 +114,10 @@ class Settings(BaseSettings):
             problems.append("STORAGE_BACKEND must be 'azure_blob' in production")
         if self.db_engine != "azuresql":
             problems.append("DB_ENGINE must be 'azuresql' in production")
+        if self.email_enabled and self.email_provider == "console":
+            problems.append("EMAIL_PROVIDER must be 'acs' or 'graph' when EMAIL_ENABLED is true in production")
+        if self.email_enabled and self.email_provider == "graph" and not (self.graph_tenant_id and self.graph_client_id):
+            problems.append("GRAPH_TENANT_ID and GRAPH_CLIENT_ID are required for the graph e-mail provider")
         if problems:
             raise RuntimeError("Unsafe production configuration: " + "; ".join(problems))
 

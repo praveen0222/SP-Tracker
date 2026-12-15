@@ -44,6 +44,29 @@ param mcpApiKeys string = ''
 param notifierEnabled bool = false
 param notifierAutoSend bool = false
 
+@description('Master switch for ALL outgoing e-mail. false = e-mails are saved in the app but never sent.')
+param emailEnabled bool = false
+
+@description('acs = Azure Communication Services (created by this template); graph = a Microsoft 365 mailbox through Microsoft Graph.')
+@allowed(['acs', 'graph'])
+param emailProvider string = 'acs'
+
+@description('graph only: the mailbox that sends, e.g. sp-tracker@company.com (a shared mailbox is fine).')
+param emailSenderAddress string = ''
+
+@description('graph only: tenant of the mailbox. Defaults to the tenant you deploy into.')
+param graphTenantId string = tenant().tenantId
+
+@description('graph only: client ID of the app registration that has the Mail.Send application permission.')
+param graphClientId string = ''
+
+@description('graph only: client secret of that app registration. Leave empty to use the managed identity instead.')
+@secure()
+param graphClientSecret string = ''
+
+@description('Testing only: send every e-mail to this address instead of the real recipients. Empty in production.')
+param emailRedirectTo string = ''
+
 var suffix = uniqueString(resourceGroup().id)
 var names = {
   identity: 'id-${prefix}'
@@ -216,6 +239,12 @@ resource secretAcs 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
   properties: { value: acs.listKeys().primaryConnectionString }
 }
 
+resource secretGraph 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (!empty(graphClientSecret)) {
+  parent: kv
+  name: 'graph-client-secret'
+  properties: { value: graphClientSecret }
+}
+
 resource secretMcp 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
   parent: kv
   name: 'mcp-api-keys'
@@ -246,7 +275,12 @@ resource env 'Microsoft.App/managedEnvironments@2024-03-01' = {
 }
 
 var webFqdn = 'web-${prefix}.${env.properties.defaultDomain}'
-var commonEnv = [
+var acsSender = 'DoNotReply@${emailDomain.properties.mailFromSenderDomain}'
+var graphEnv = emailProvider == 'graph' ? concat([
+  { name: 'GRAPH_TENANT_ID', value: graphTenantId }
+  { name: 'GRAPH_CLIENT_ID', value: graphClientId }
+], empty(graphClientSecret) ? [] : [{ name: 'GRAPH_CLIENT_SECRET', secretRef: 'graph-client-secret' }]) : []
+var baseEnv = [
   { name: 'ENVIRONMENT', value: 'prod' }
   { name: 'APP_TIMEZONE', value: 'America/New_York' }
   { name: 'APP_BASE_URL', value: 'https://${webFqdn}' }
@@ -263,9 +297,11 @@ var commonEnv = [
   { name: 'STORAGE_BACKEND', value: 'azure_blob' }
   { name: 'AZURE_STORAGE_ACCOUNT_URL', value: storage.properties.primaryEndpoints.blob }
   { name: 'AZURE_STORAGE_CONTAINER', value: docsContainer.name }
-  { name: 'EMAIL_PROVIDER', value: 'acs' }
+  { name: 'EMAIL_ENABLED', value: string(emailEnabled) }
+  { name: 'EMAIL_PROVIDER', value: emailProvider }
   { name: 'ACS_CONNECTION_STRING', secretRef: 'acs-connection-string' }
-  { name: 'EMAIL_SENDER', value: 'DoNotReply@${emailDomain.properties.mailFromSenderDomain}' }
+  { name: 'EMAIL_SENDER', value: emailProvider == 'graph' ? emailSenderAddress : acsSender }
+  { name: 'EMAIL_REDIRECT_TO', value: emailRedirectTo }
   { name: 'NOTIFIER_ENABLED', value: string(notifierEnabled) }
   { name: 'NOTIFIER_AUTO_SEND', value: string(notifierAutoSend) }
   { name: 'REDIS_URL', secretRef: 'redis-url' }
@@ -276,11 +312,15 @@ var commonEnv = [
   { name: 'MCP_API_KEYS', secretRef: 'mcp-api-keys' }
   { name: 'SEED_ADMIN_EMAIL', value: seedAdminEmail }
 ]
-var secrets = [
+var commonEnv = concat(baseEnv, graphEnv)
+var baseSecrets = [
   { name: 'redis-url', keyVaultUrl: secretRedis.properties.secretUri, identity: identity.id }
   { name: 'acs-connection-string', keyVaultUrl: secretAcs.properties.secretUri, identity: identity.id }
   { name: 'mcp-api-keys', keyVaultUrl: secretMcp.properties.secretUri, identity: identity.id }
 ]
+var secrets = concat(baseSecrets, empty(graphClientSecret) ? [] : [
+  { name: 'graph-client-secret', keyVaultUrl: secretGraph!.properties.secretUri, identity: identity.id }
+])
 var registries = [{ server: acr.properties.loginServer, identity: identity.id }]
 var backendImage = '${acr.properties.loginServer}/sptracker-api:${imageTag}'
 var uami = { type: 'UserAssigned', userAssignedIdentities: { '${identity.id}': {} } }
@@ -369,4 +409,4 @@ output identityClientId string = identity.properties.clientId
 output identityPrincipalId string = identity.properties.principalId
 output sqlServer string = sql.properties.fullyQualifiedDomainName
 output storageAccount string = storage.name
-output emailSender string = 'DoNotReply@${emailDomain.properties.mailFromSenderDomain}'
+output emailSender string = emailProvider == 'graph' ? emailSenderAddress : acsSender
