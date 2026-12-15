@@ -312,7 +312,7 @@ body.notes .legend{display:flex}
 .userbox .grow{flex:1;font-size:13px;line-height:1.3}
 .userbox .grow span{color:var(--muted);font-size:12px}
 .demo-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:0 10px}
-.viewer-pg{position:relative;background:#fff;color:#16202c;margin:0 auto 16px;width:min(620px,100%);aspect-ratio:8.5/11;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.2);padding:9% 8%;overflow:hidden;user-select:none;-webkit-user-select:none}
+.viewer-pg{position:relative;background:#fff;color:#16202c;margin:0 auto 16px;width:min(calc(620px * var(--z,1)),100%);aspect-ratio:8.5/11;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.2);padding:9% 8%;overflow:hidden;user-select:none;-webkit-user-select:none}
 .viewer-pg .wm{position:absolute;inset:0;pointer-events:none;opacity:.16}
 .viewer-pg h3{font-size:18px;margin-bottom:10px}
 .viewer-pg .ln{height:9px;border-radius:4px;background:#e3e8ef;margin:10px 0}
@@ -366,7 +366,7 @@ const money=v=>v?'$'+v:'—';
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
 /* ---------- sample data (fictional), rebuilt by "Reset demo data" ---------- */
-const KEY='spt-demo-v2';
+const KEY='spt-demo-v3';
 function seedData(){
   let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const pick=a=>a[Math.floor(rnd()*a.length)];
   const FIRST=['Avery','Jordan','Maya','Elijah','Priya','Marcus','Tasha','Leo','Grace','Omar','Nina','Caleb','Rosa','Dev','Imani','Tyler','Hana','Andre','Lucia','Sam','Keisha','Ben','Zara','Malik','Erin','Victor','Joy','Noah','Alana','Felix'];
@@ -421,7 +421,7 @@ function seedData(){
    {id:4,acctId:1,type:'Replacement',repl:'Leo Hart',shift:'7:00a–3:30p',days:[1,1,1,1,1,0,0],emp:'Local',start:addDays(-10),status:'Filled',mi:'',housing:'',rate:'30/hr',notes:'',flags:[],created:addDays(-40),filledBy:4},
   ];
   const REC=['Keisha Grant','Andre Price','Grace Ellis'];
-  const leads=[['Rina Cole','Contacted','Indeed'],['Marco Vega','Contacted','Referral'],['Tia Banks','Interested','LinkedIn'],['Owen Fry','Interested','Indeed'],['Lena Park','Screened','Job fair'],['Ravi Shah','Offer sent','Referral'],['Ada Quinn','Offer accepted','Website']].map((l,i)=>{const [city,st]=pick(CITIES);return {id:i+1,name:l[0],stage:l[1],source:l[2],reqId:reqs[i%3].id,rec:REC[i%3],city,st,phone:'(555) 020-'+String(4000+i*13),email:l[0].toLowerCase().replace(' ','.')+'@example.com',hire:i%2?'Local':'Travel',from:addDays(10),until:'',note:i===6?'Prefers day shift. Can start in two weeks.':'',since:addDays(-(1+i*2)),converted:false}});
+  const leads=[['Rina Cole','Contacted','Indeed'],['Marco Vega','Contacted','Referral'],['Tia Banks','Interested','LinkedIn'],['Owen Fry','Interested','Indeed'],['Lena Park','Screened','Job fair'],['Ravi Shah','Offer sent','Referral'],['Ada Quinn','Offer sent','Website']].map((l,i)=>{const [city,st]=pick(CITIES);return {id:i+1,name:l[0],stage:l[1],source:l[2],reqId:reqs[i%3].id,rec:REC[i%3],city,st,phone:'(555) 020-'+String(4000+i*13),email:l[0].toLowerCase().replace(' ','.')+'@example.com',hire:i%2?'Local':'Travel',from:addDays(10),until:'',note:i===6?'Prefers day shift. Can start in two weeks.':'',since:addDays(-(1+i*2)),converted:false}});
   const onboard=[
    {id:1,techId:31,acctId:7,rec:'Keisha Grant',start:addDays(21),bg:'Clear',med:'Scheduled',comp:'Pending',nud:Date.now()-2*864e5,emp:'Travel',status:'Pending',note:'',reqId:1},
    {id:2,techId:32,acctId:5,rec:'Andre Price',start:addDays(14),bg:'Clear',med:'Clear',comp:'Scheduled',nud:null,emp:'Local',status:'Pending',note:'',reqId:2},
@@ -452,14 +452,14 @@ function seedData(){
    {id:1,src:'mcp',who:'Prepared by Copilot Studio for Andre Price',kind:'rdo',args:{pid:102,start:addDays(9),end:addDays(10)},text:'',state:'waiting',msg:''},
    {id:2,src:'assistant',who:'Change prepared by the assistant',kind:'addTech',args:{name:'Rosa Moreno',city:'Atlanta',st:'GA',reqId:2,place:true},text:'',state:'waiting',msg:''},
   ];
-  return {v:2,me:null,accts,techs,placements,reqs,leads,onboard,rdo,users,dirs,shifts,credTypes,docs,audit,jobs,pending,
+  return {v:3,me:null,accts,techs,placements,reqs,leads,onboard,rdo,users,dirs,shifts,credTypes,docs,audit,jobs,pending,
     notes:[{id:1,techId:2,who:'Keisha Grant',t:Date.now()-14*864e5,text:'Prefers nights after January. Open to the Charlotte area.'}],
     thr:{critical:21,urgent:40,heads:50,compUrgent:30,compHeads:60,grace:7},
     notifier:{auto:false,freq:'Daily',time:'7:00 AM',roles:['admin'],extra:'',sections:['Contracts ending soon','Past end – review','Renewals in progress','Onboarding','Credentials expiring','Open requisitions'],combined:true,toDirectors:false,toRecruiters:false,envEnabled:false,lastSent:null},
     seen:[],convos:[],cur:null,seq:{pl:pid,req:5,lead:8,onb:5,rdo:9,doc:4,note:2,pend:3,tech:41,acct:11,user:9,conv:1}};
 }
 let DB;
-try{DB=JSON.parse(localStorage.getItem(KEY));if(!DB||DB.v!==2)DB=null}catch{DB=null}
+try{DB=JSON.parse(localStorage.getItem(KEY));if(!DB||DB.v!==3)DB=null}catch{DB=null}
 if(!DB){DB=seedData()}
 DB.convos.forEach(c=>c.msgs=c.msgs.filter(m=>m.r!=='typing'));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch{}};
@@ -484,7 +484,9 @@ const CREDS=()=>DB.credTypes.filter(c=>c.active).map(c=>c.name);
 const RECS=()=>DB.users.filter(u=>u.role==='recruiter'&&u.active).map(u=>u.name);
 const credDone=t=>CREDS().filter(c=>['Complete','Waived'].includes(t.creds[c]?.status)).length;
 const ME=()=>DB.users.find(u=>u.id===DB.me);
-const can=k=>{const r=ME()?.role;return {rates:['admin','finance'].includes(r),admin:r==='admin',write:r!=='viewer'&&r!=='finance'}[k]};
+// Same roles as backend/app/core/rbac.py: write = ops.write, renew = renewal.decide, notify = notify.send
+const can=k=>{const r=ME()?.role;return {rates:['admin','finance'].includes(r),admin:r==='admin',write:['admin','recruiter'].includes(r),renew:['admin','recruiter','director'].includes(r),notify:['admin','recruiter'].includes(r)}[k]};
+const mailOn=()=>DB.notifier.emailOn!==false; // EMAIL_ENABLED
 const rate=(pay,bill)=>can('rates')?`${money(pay)} / ${money(bill)}`:'<span class="muted">Hidden for your role</span>';
 const sev=d=>d<=DB.thr.critical?['Critical','p-bad']:d<=DB.thr.urgent?['Urgent','p-warn']:d<=DB.thr.heads?['Heads up','p-info']:null;
 const daysPill=d=>{if(d<0)return `<span class="pill p-warn">${Math.abs(d)}d past end</span>`;const s=sev(d);return `<span class="pill ${s?s[1]:''}">${d}d left</span>`};
@@ -519,7 +521,7 @@ const OPS={
     return p;
   },
   setStatus(p,status,reason){
-    const next={'On Site':['Outgoing','Completed','Terminated'],Inbound:['On Site','Terminated'],Outgoing:['On Site','Completed','Terminated']}[p.status]||[];
+    const next={'On Site':['Outgoing','Completed','Terminated'],Inbound:['On Site','Terminated'],Outgoing:['Completed','Terminated']}[p.status]||[];
     if(!next.includes(status))return `${p.status} → ${status} is not allowed`;
     if(status==='Terminated'&&!reason)return 'A reason is required to terminate';
     const old=p.status;p.status=status;
@@ -795,6 +797,7 @@ P.tech=(id,tab)=>{
      <div class="card pad"><dl class="kv">
       <dt>Email</dt><dd>${esc(t.email)}</dd><dt>Phone</dt><dd>${esc(t.phone)||'—'}</dd><dt>Preferred shift</dt><dd>${esc(t.shiftPref)||'—'}</dd><dt>Travel radius</dt><dd>${t.radius?esc(t.radius)+(t.radius==='Any'?'':' miles'):'—'}</dd>
       <dt>Annual competency</dt><dd>${fmt(t.creds['STERIS competency']?.exp)}</dd><dt>Pay rate 🔒</dt><dd>${can('rates')?money(t.pay)+'/hr':'<span class="muted">Hidden for your role</span>'}</dd>
+      ${t.status==='Terminated'?`<dt>Termination reason 🔒</dt><dd>${can('rates')?esc(t.termReason||DB.placements.filter(x=>x.techId===t.id&&x.reason).sort((a,b)=>b.end.localeCompare(a.end))[0]?.reason||'—'):'<span class="muted">Hidden for your role</span>'}</dd>`:''}
      </dl><p class="small muted" style="margin-top:10px">🔒 Rates are shown to Admin and Finance only ${N('RULE field masking by role','api')}</p></div>
     </div><div class="stack">
      <div class="section-title" style="margin-top:0">Placement history</div>
@@ -829,7 +832,8 @@ P.tech=(id,tab)=>{
 };
 window.addNote=tid=>{const el=$('#noteIn');const v=el.value.trim();if(!v)return toast('Write a note first');DB.notes.push({id:nid('note'),techId:tid,who:ME().name,t:Date.now(),text:v});log('technician.note','Note added for '+TK(tid).name,'tech:'+tid);refresh();toast('Note added')};
 
-let plStatus='Active',plAcct='',plDir='',plQ='';
+let plStatus='Active',plAcct='',plDir='',plQ='',plSev='';
+const sevOf=p=>isPast(p)?'past':!isActive(p)?'':left(p)<=DB.thr.critical?'critical':left(p)<=DB.thr.urgent?'urgent':left(p)<=DB.thr.heads?'heads':'';
 P.placements=arg=>{
   if(FRESH&&arg){plStatus=arg}
   if(ME().role==='director'&&plDir===''&&!P.placements.dirSet){plDir=ME().dirName;P.placements.dirSet=1}
@@ -838,6 +842,7 @@ P.placements=arg=>{
   let list=by(plStatus);
   if(plAcct)list=list.filter(p=>p.acctId==plAcct);
   if(plDir)list=list.filter(p=>p.dir===plDir);
+  if(plSev)list=list.filter(p=>sevOf(p)===plSev);
   const q=plQ.toLowerCase();if(q)list=list.filter(p=>(TK(p.techId).name+' '+A(p.acctId).n).toLowerCase().includes(q));
   list.sort((a,b)=>isActive(a)?left(a)-left(b):b.end.localeCompare(a.end));
   const on=DB.placements.filter(p=>p.status==='On Site');const th=DB.thr;
@@ -850,12 +855,13 @@ P.placements=arg=>{
   <div class="toolbar"><input class="input" id="plQ" placeholder="Search technician or account…" value="${esc(plQ)}" oninput="plQ=this.value;renderKeep('plQ')">
    <div class="chips">${st.map(s=>`<button class="chip ${plStatus===s?'on':''}" onclick="plStatus=${J(s)};render()">${s} <b>${by(s).length}</b></button>`).join('')}</div>
    <select class="input" aria-label="Account" onchange="plAcct=this.value;render()">${opt(['','All accounts'],plAcct)}${DB.accts.map(a=>opt([a.id,a.n],plAcct)).join('')}</select>
-   <select class="input" aria-label="Director" onchange="plDir=this.value;render()">${opt(['','All directors'],plDir)}${DIRS().map(d=>opt(d,plDir)).join('')}</select></div>
+   <select class="input" aria-label="Director" onchange="plDir=this.value;render()">${opt(['','All directors'],plDir)}${DIRS().map(d=>opt(d,plDir)).join('')}</select>
+   <select class="input" aria-label="Urgency" onchange="plSev=this.value;render()">${[['','Any urgency'],['critical','Critical'],['urgent','Urgent'],['heads','Heads up'],['past','Past end']].map(o=>opt(o,plSev)).join('')}</select></div>
   ${list.length?`<div class="card tablewrap"><table class="stack-t"><thead><tr><th>Technician</th><th>Account</th><th>Director</th><th>Days left</th><th>Contract end</th><th>Schedule</th><th>Shift</th><th>Days off (14d)</th><th>Status</th><th>Comment</th></tr></thead><tbody>
   ${list.map(p=>{const off=DB.rdo.filter(r=>r.placeId===p.id&&r.start<=addDays(14)&&r.end>=T).reduce((s,r)=>s+diff(r.start,r.end)+1,0);return `<tr onclick="openPlacement(${p.id})"><td><b>${esc(TK(p.techId).name)}</b></td><td>${esc(A(p.acctId).n)}</td><td>${esc(p.dir)}</td><td>${plPill(p)}</td><td>${fmt(p.end)}</td><td>${dayDots(p.sched)}</td><td>${p.shift}</td><td>${off?off+'d':'—'}</td>
    <td><span class="pill ${statusCls(p.status)}">${p.status}</span>${p.stage&&isActive(p)?` <span class="pill">${p.stage}</span>`:''}${isPast(p)?' <span class="pill p-warn">Past end</span>':''}</td><td class="small muted">${esc(p.comment)||'—'}</td></tr>`}).join('')}</tbody></table></div>
    <p class="small muted" style="margin-top:8px">Showing ${list.length} ${N('RULE server paging & sort','api')}</p>`
-   :`<div class="card empty"><h3>No ${plStatus.toLowerCase()} placements${plQ||plAcct||plDir?' match these filters':''}</h3><p class="small">Change the filters above, or add a placement.</p></div>`}`;
+   :`<div class="card empty"><h3>No ${plStatus.toLowerCase()} placements${plQ||plAcct||plDir||plSev?' match these filters':''}</h3><p class="small">Change the filters above, or add a placement.</p></div>`}`;
 };
 window.exportPlacements=()=>{const rows=[['Technician','Account','Director','Status','Renewal','Start','End','Days left','Shift','Type','Comment'],...(P.placements.last||[]).map(p=>[TK(p.techId).name,A(p.acctId).n,p.dir,p.status,p.stage||'',fmt(p.start),fmt(p.end),isActive(p)?left(p):'',p.shift,p.type,p.comment])];
   const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='placements-'+T+'.csv';a.click();toast('Exported '+plural(rows.length-1,'placement'))};
@@ -869,10 +875,10 @@ P.renewals=()=>{
   return `<div class="pagehead"><div><h1>Renewals</h1><p class="sub">Contracts in their renewal window, from first ask to signed extension. Drag a card to move it.</p></div><div class="actions"><select class="input" aria-label="Director" style="width:auto" onchange="rnDir=this.value;render()">${opt(['','All directors'],rnDir)}${DIRS().map(d=>opt(d,rnDir)).join('')}</select></div></div>
   ${urgentDue?`<div class="banner warn">${ic('rdo',20)}<div><b>${plural(urgentDue,'contract')} end within ${DB.thr.critical} days with no customer contact yet.</b><p class="small">A contract enters "Due" when the renewal window opens (${DB.thr.heads} days before the end). Alerts show in the bell and in the notifier report. ${N('JOB daily_maintenance 00:30','job')}</p></div></div>`:''}
   <div class="kanban">${RCOLS.map(c=>{const items=pool.filter(p=>p.stage===c).sort((a,b)=>left(a)-left(b));return `<div class="col" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropOn(event,'pl',${J(c)})"><h3>${c}<span class="pill ${c==='Customer declined'?'p-bad':c==='Tech signed'?'p-ok':''}">${items.length}</span></h3>
-   ${items.length?items.map(p=>{const t=TK(p.techId);return `<div class="kcard" draggable="${can('write')}" ondragstart="dragStart(event,'pl',${p.id})" ondragend="this.classList.remove('drag')" onclick="openPlacement(${p.id},'renewal')"><div class="row between"><span class="nm">${esc(t.name)}</span>${daysPill(left(p))}</div><div class="small muted">${esc(A(p.acctId).n)} · ${esc(p.dir)}</div><div class="small muted">Ends ${fmt(p.end)}</div>
-     ${can('write')&&c==='Due'?`<div class="row" style="margin-top:8px"><button class="btn sm pri" onclick="event.stopPropagation();openPlacement(${p.id},'email')">Ask customer</button></div>`:''}
-     ${can('write')&&c==='Asked customer'?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="event.stopPropagation();quickStage(${p.id},'Customer approved')">Customer approved</button><button class="btn sm ghost" onclick="event.stopPropagation();quickStage(${p.id},'Customer declined')">Declined</button></div>`:''}
-     ${can('write')&&c==='Customer approved'?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="event.stopPropagation();openPlacement(${p.id},'renewal',{stage:'Tech signed'})">Tech signed + new end date</button></div>`:''}
+   ${items.length?items.map(p=>{const t=TK(p.techId);return `<div class="kcard" draggable="${can('renew')}" ondragstart="dragStart(event,'pl',${p.id})" ondragend="this.classList.remove('drag')" onclick="openPlacement(${p.id},'renewal')"><div class="row between"><span class="nm">${esc(t.name)}</span>${daysPill(left(p))}</div><div class="small muted">${esc(A(p.acctId).n)} · ${esc(p.dir)}</div><div class="small muted">Ends ${fmt(p.end)}</div>
+     ${can('notify')&&c==='Due'?`<div class="row" style="margin-top:8px"><button class="btn sm pri" onclick="event.stopPropagation();openPlacement(${p.id},'email')">Ask customer</button></div>`:''}
+     ${can('renew')&&c==='Asked customer'?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="event.stopPropagation();quickStage(${p.id},'Customer approved')">Customer approved</button><button class="btn sm ghost" onclick="event.stopPropagation();quickStage(${p.id},'Customer declined')">Declined</button></div>`:''}
+     ${can('renew')&&c==='Customer approved'?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="event.stopPropagation();openPlacement(${p.id},'renewal',{stage:'Tech signed'})">Tech signed + new end date</button></div>`:''}
      ${can('write')&&c==='Customer declined'?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="event.stopPropagation();replacementFor(${p.id})">Open replacement requisition</button></div>`:''}
    </div>`}).join(''):'<p class="small muted" style="padding:6px">Nothing here</p>'}</div>`}).join('')}</div>
   <p class="small muted" style="margin-top:10px">Admins, recruiters and directors move the stage. Tech signed → the end date is extended. Customer declined → the placement becomes Outgoing. ${N('RULE renewal state machine','api')}</p>`;
@@ -884,8 +890,8 @@ window.dragStart=(e,k,id)=>{e.dataTransfer.setData('text/plain',k+':'+id);e.curr
 window.dragOver=e=>{e.preventDefault();e.currentTarget.classList.add('over')};
 window.dragLeave=e=>e.currentTarget.classList.remove('over');
 window.dropOn=(e,k,stage)=>{e.preventDefault();e.currentTarget.classList.remove('over');const [kind,id]=e.dataTransfer.getData('text/plain').split(':');if(kind!==k)return;
-  if(k==='lead'){const l=LD(id);if(l.stage===stage)return;const old=l.stage;l.stage=stage;l.since=T;log('lead.stage',`${l.name}: ${old} → ${stage}`,'lead:'+l.id);refresh();toast(`${esc(l.name)} → ${stage}`);return}
-  const p=PL(id);if(p.stage===stage)return;
+  if(k==='lead'){if(!can('write'))return;const l=LD(id);if(l.stage===stage)return;moveLead(l.id,stage);return}
+  if(!can('renew'))return;const p=PL(id);if(p.stage===stage)return;
   if(stage==='Tech signed')return openPlacement(p.id,'renewal',{stage:'Tech signed'});
   quickStage(p.id,stage)};
 
@@ -896,7 +902,7 @@ P.accounts=arg=>{
   const f={All:a=>!a.archived,'Has open slots':a=>!a.archived&&a.slots>0,'Credentials pending':a=>!a.archived&&pend(a),Archived:a=>a.archived};
   let list=DB.accts.filter(f[acFilter]||f.All);const q=acQ.toLowerCase();if(q)list=list.filter(a=>(a.n+' '+a.c+' '+a.poc).toLowerCase().includes(q));
   const live=DB.accts.filter(a=>!a.archived);const slots=live.reduce((s,a)=>s+a.slots,0);
-  return `<div class="pagehead"><div><h1>Accounts</h1><p class="sub">${plural(live.length,'hospital')} · ${slots} open slots across ${live.filter(a=>a.slots).length} accounts</p></div><div class="actions">${can('admin')?`<button class="btn pri" onclick="openAcctForm()">+ Add account</button>`:''}</div></div>
+  return `<div class="pagehead"><div><h1>Accounts</h1><p class="sub">${plural(live.length,'hospital')} · ${slots} open slots across ${live.filter(a=>a.slots).length} accounts</p></div><div class="actions">${can('write')?`<button class="btn pri" onclick="openAcctForm()">+ Add account</button>`:''}</div></div>
   <div class="toolbar"><input class="input" id="acQ" placeholder="Search accounts…" value="${esc(acQ)}" oninput="acQ=this.value;renderKeep('acQ')"><div class="chips">${Object.keys(f).map(k=>`<button class="chip ${acFilter===k?'on':''}" onclick="acFilter=${J(k)};render()">${k} <b>${DB.accts.filter(f[k]).length}</b></button>`).join('')}</div></div>
   ${list.length?`<div class="grid g3">${list.map(a=>{const ps=DB.placements.filter(p=>p.acctId===a.id);const on=ps.filter(p=>p.status==='On Site').length,inb=ps.filter(p=>p.status==='Inbound').length,onb=DB.onboard.filter(o=>o.acctId===a.id&&['Pending','Clear'].includes(o.status)).length;const staffed=ps.filter(isActive).length;return `<div class="card tcard" onclick="location.hash='account/${a.id}'">
    <div class="row between"><b>${esc(a.n)}</b>${a.archived?'<span class="pill">Archived</span>':a.slots?`<span class="pill p-warn">${a.slots} open</span>`:'<span class="pill p-ok">Fully staffed</span>'}</div>
@@ -940,19 +946,26 @@ P.reqs=()=>`<div class="pagehead"><div><h1>Requisitions</h1><p class="sub">Staff
 const LSTAGES=['Contacted','Interested','Screened','Offer sent','Offer accepted'];
 let ldQ='',ldRec='',ldReq='';
 P.recruit=()=>{
-  let list=DB.leads.filter(l=>!l.converted);const q=ldQ.toLowerCase();
+  let list=DB.leads.filter(l=>l.stage!=='Closed');const q=ldQ.toLowerCase();
   if(q)list=list.filter(l=>(l.name+' '+l.city+' '+l.source).toLowerCase().includes(q));
   if(ldRec)list=list.filter(l=>l.rec===ldRec);if(ldReq)list=list.filter(l=>l.reqId==ldReq);
-  return `<div class="pagehead"><div><h1>Recruitment</h1><p class="sub">${plural(DB.leads.filter(l=>!l.converted).length,'candidate')} in the pipeline · drag a card to change its stage</p></div><div class="actions">${can('write')?`<button class="btn pri" onclick="openLeadForm()">+ Add candidate</button>`:''}</div></div>
+  return `<div class="pagehead"><div><h1>Recruitment</h1><p class="sub">${plural(DB.leads.filter(l=>l.stage!=='Closed').length,'candidate')} in the pipeline · drag a card or use Move to…</p></div><div class="actions">${can('write')?`<button class="btn pri" onclick="openLeadForm()">+ Add candidate</button>`:''}</div></div>
  <div class="toolbar"><input class="input" id="ldQ" placeholder="Search candidates…" value="${esc(ldQ)}" oninput="ldQ=this.value;renderKeep('ldQ')"><select class="input" aria-label="Recruiter" onchange="ldRec=this.value;render()">${opt(['','All recruiters'],ldRec)}${RECS().map(r=>opt(r,ldRec)).join('')}</select><select class="input" aria-label="Requisition" onchange="ldReq=this.value;render()">${opt(['','All requisitions'],ldReq)}${DB.reqs.filter(r=>r.status==='Open').map(r=>opt([r.id,'#'+r.id+' '+A(r.acctId).n],ldReq)).join('')}</select></div>
  <div class="kanban">${LSTAGES.map(s=>{const it=list.filter(l=>l.stage===s);return `<div class="col" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropOn(event,'lead',${J(s)})"><h3>${s}<span class="pill ${s==='Offer accepted'?'p-ok':''}">${it.length}</span></h3>${it.map(l=>`<div class="kcard" draggable="${can('write')}" ondragstart="dragStart(event,'lead',${l.id})" ondragend="this.classList.remove('drag')" onclick="openLeadForm(${l.id})"><div class="nm">${esc(l.name)}</div><div class="small muted">${esc(l.city)}${l.st?', '+l.st:''} · ${esc(l.source)}</div>${l.reqId&&RQ(l.reqId)?`<div class="small muted">For ${esc(A(RQ(l.reqId).acctId).n)}</div>`:''}<div class="row between small" style="margin-top:6px"><span class="pill">${esc(l.rec.split(' ')[0])}</span><span class="muted">${diff(l.since,T)}d in stage</span></div>
-  ${s==='Offer accepted'&&can('write')?`<button class="btn sm pri" style="margin-top:8px" onclick="event.stopPropagation();startOnboardingFromLead(${l.id})">Start onboarding</button>`:''}</div>`).join('')||'<p class="small muted" style="padding:6px">No candidates</p>'}</div>`}).join('')}</div>
+  ${s==='Offer accepted'?(l.converted?`<button class="btn sm" style="margin-top:8px" onclick="event.stopPropagation();onbF='Pending';location.hash='onboard'">Onboarding started →</button>`:can('write')?`<button class="btn sm pri" style="margin-top:8px" onclick="event.stopPropagation();moveLead(${l.id},'Offer accepted')">Create profile and onboarding</button>`:'')
+   :can('write')?`<select class="input" style="margin-top:8px;height:34px" aria-label="Move candidate" onclick="event.stopPropagation()" onchange="if(this.value)moveLead(${l.id},this.value)"><option value="">Move to…</option>${[...LSTAGES,'Closed'].filter(x=>x!==s).map(x=>`<option>${x}</option>`).join('')}</select>`:''}</div>`).join('')||'<p class="small muted" style="padding:6px">No candidates</p>'}</div>`}).join('')}</div>
  <p class="small muted" style="margin-top:10px">Offer accepted → creates the technician and an onboarding record with the quick note carried over ${N('RULE','api')}</p>`;
 };
-window.startOnboardingFromLead=lid=>{const l=LD(lid);const r=RQ(l.reqId);
-  const t=OPS.addTech({name:l.name,city:l.city,st:l.st,phone:l.phone,email:l.email,status:'Prospect'});if(typeof t==='string')return toast(esc(t));
-  const acctId=r?.acctId||DB.accts[0].id;OPS.startOnboarding(t,acctId,r&&r.start>T?r.start:addDays(21),l.hire,l.rec,r?.id,l.note);
-  l.converted=true;log('lead.convert',`${l.name} accepted the offer and moved to onboarding`,'tech:'+t.id);closeAll();refresh();onbF='Pending';location.hash='onboard';toast(`${esc(l.name)} added as a technician · onboarding started`)};
+// Offer accepted -> technician (Prospect) + onboarding record, as backend ops.move_lead does
+function convertLead(l){if(l.converted)return null;const r=RQ(l.reqId);
+  const t=OPS.addTech({name:l.name,city:l.city,st:l.st,phone:l.phone,email:l.email,status:'Prospect'});if(typeof t==='string')return t;
+  const acctId=r?.acctId||DB.accts[0].id;OPS.startOnboarding(t,acctId,l.from&&l.from>T?l.from:r&&r.start>T?r.start:addDays(21),l.hire,l.rec,r?.id,l.note);
+  l.converted=true;log('lead.convert',`${l.name} accepted the offer; profile and onboarding created`,'tech:'+t.id);return null}
+window.moveLead=(lid,stage)=>{const l=LD(lid);if(!l||l.stage===stage&&l.converted)return;const old=l.stage;
+  if(old!==stage){l.stage=stage;l.since=T;log('lead.stage',`${l.name}: ${old} → ${stage}`,'lead:'+l.id)}
+  const e=stage==='Offer accepted'?convertLead(l):null;if(e){toast(esc(e))}refresh();
+  toast(stage==='Offer accepted'&&!e?`${esc(l.name)} accepted · profile and onboarding created · <button class="linkbtn" style="color:inherit;text-decoration:underline" onclick="onbF='Pending';location.hash='onboard'">open onboarding</button>`:stage==='Closed'?`${esc(l.name)} closed`:`${esc(l.name)} → ${stage}`)};
+window.startOnboardingFromLead=lid=>{moveLead(lid,'Offer accepted');closeAll();onbF='Pending';location.hash='onboard'};
 
 let onbF='Pending';
 const CHK=['Pending','Scheduled','Clear','Failed'];
@@ -1026,18 +1039,20 @@ P.admin=tab=>{
   if(admTab==='Alert thresholds')b=`<div class="card pad form" id="thrForm">${[['critical','Critical (days before end)'],['urgent','Urgent'],['heads','Heads up / renewal window opens'],['compUrgent','Competency urgent'],['compHeads','Competency heads up'],['grace','Auto-complete after past end (days)']].map(([k,l])=>`<div class="field"><label>${l}</label><input class="input" type="number" min="0" max="365" data-k="${k}" value="${th[k]}"></div>`).join('')}<div class="full"><button class="btn pri" onclick="saveThresholds()">Save thresholds</button></div></div>
     <p class="small muted" style="margin-top:8px">Used by the daily job, the alerts bell, the dashboard and the notifier report. Try 30 for Critical and watch the dashboard change. ${N('JOB daily_maintenance','job')}</p>`;
   if(admTab==='Notifier'){const pers=personalAudiences();const rcp=recipients();
-    b=`<div class="banner ${n.envEnabled?'ok':'warn'}"><div><b>The notifier is switched ${n.envEnabled?'on':'off'} for this environment.</b><div class="small">${n.envEnabled?'Send now works, and scheduled sending runs when "Send automatically" is on.':'You can set it up and preview the report. To send it, set NOTIFIER_ENABLED=true (and NOTIFIER_AUTO_SEND=true for scheduled sending).'}</div>
-      <label class="checkbox" style="margin-top:8px"><input type="checkbox" ${n.envEnabled?'checked':''} onchange="DB.notifier.envEnabled=this.checked;refresh()"> Demo only: pretend NOTIFIER_ENABLED=true</label></div></div>
+    b=`${mailOn()?'':'<div class="banner warn"><div><b>Outgoing e-mail is switched off for this environment.</b><div class="small">Every e-mail (report, renewal requests, reminders) is saved but not sent. To send, set EMAIL_ENABLED=true and choose EMAIL_PROVIDER (acs or graph).</div></div></div>'}
+    <div class="banner ${n.envEnabled?'ok':'warn'}"><div><b>The notifier is switched ${n.envEnabled?'on':'off'} for this environment.</b><div class="small">${n.envEnabled?'Send now works, and scheduled sending runs when "Send automatically" is on.':'You can set it up and preview the report. To send it, set NOTIFIER_ENABLED=true (and NOTIFIER_AUTO_SEND=true for scheduled sending).'}</div>
+      <label class="checkbox" style="margin-top:8px"><input type="checkbox" ${n.envEnabled?'checked':''} onchange="DB.notifier.envEnabled=this.checked;refresh()"> Demo only: pretend NOTIFIER_ENABLED=true</label>
+      <label class="checkbox" style="margin-top:4px"><input type="checkbox" ${mailOn()?'checked':''} onchange="DB.notifier.emailOn=this.checked;refresh()"> Demo only: pretend EMAIL_ENABLED=true (untick to see e-mail switched off)</label></div></div>
     <div class="split"><div class="card pad form" id="ntfForm">
       <h3 class="full">Report email</h3><p class="small muted full">Everything that needs attention. Sent on a schedule or on demand.</p>
       <label class="checkbox full"><input type="checkbox" data-k="auto" ${n.auto?'checked':''}> Send automatically</label>
-      <div class="field"><label>Frequency</label><select class="input" data-k="freq">${['Daily','Weekly'].map(o=>opt(o,n.freq)).join('')}</select></div><div class="field"><label>Time (America/New_York)</label><select class="input" data-k="time">${['6:00 AM','7:00 AM','8:00 AM','9:00 AM'].map(o=>opt(o,n.time)).join('')}</select></div>
+      <div class="field"><label>Frequency</label><select class="input" data-k="freq" onchange="$('#wkDay').style.display=this.value==='Weekly'?'':'none'">${['Daily','Weekly'].map(o=>opt(o,n.freq)).join('')}</select></div><div class="field" id="wkDay" style="${n.freq==='Weekly'?'':'display:none'}"><label>Day</label><select class="input" data-k="day">${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(o=>opt(o,n.day||'Monday')).join('')}</select></div><div class="field"><label>Time (America/New_York)</label><select class="input" data-k="time">${Array.from({length:24},(_,h)=>`${(h+11)%12+1}:00 ${h<12?'AM':'PM'}`).map(o=>opt(o,n.time)).join('')}</select></div>
       <div class="field full"><label>Who receives it</label><label class="checkbox"><input type="checkbox" data-k="combined" ${n.combined?'checked':''}> The full report, to the roles and addresses below</label><label class="checkbox"><input type="checkbox" data-k="toDirectors" ${n.toDirectors?'checked':''}> Each director gets their own report (only their placements)</label><label class="checkbox"><input type="checkbox" data-k="toRecruiters" ${n.toRecruiters?'checked':''}> Each recruiter gets their own report (only their hires)</label></div>
       <div class="field full"><label>Full report goes to these roles</label><div class="chips" id="ntfRoles">${['admin','director','recruiter','finance','viewer'].map(r=>`<button type="button" class="chip ${n.roles.includes(r)?'on':''}" data-v="${r}" onclick="this.classList.toggle('on')">${r}</button>`).join('')}</div></div>
       <div class="field full"><label>Extra recipients</label><textarea class="input" data-k="extra" placeholder="ops-lead@example.com, finance@example.com">${esc(n.extra)}</textarea><span class="hint">Comma-separated email addresses</span></div>
       <div class="field full"><label>Sections</label><div class="grid g2">${['Contracts ending soon','Past end – review','Renewals in progress','Onboarding','Credentials expiring','Open requisitions'].map(s=>`<label class="checkbox"><input type="checkbox" data-sec="${esc(s)}" ${n.sections.includes(s)?'checked':''}> ${s}</label>`).join('')}</div></div>
       <div class="full"><button class="btn pri" onclick="saveNotifier()">Save</button></div></div>
-     <div class="card pad stack"><h3>Status</h3><dl class="kv"><dt>Environment</dt><dd><span class="pill ${n.envEnabled?'p-ok':''}">${n.envEnabled?'Enabled':'Disabled'}</span></dd><dt>Automatic sending</dt><dd>${n.auto?`${n.freq} at ${n.time}`:'Off'}</dd><dt>Last sent</dt><dd>${n.lastSent?rel(n.lastSent):'—'}</dd><dt>Email provider</dt><dd>Microsoft 365 mailbox (Graph)</dd><dt>Full report to</dt><dd class="small">${n.combined?(rcp.map(esc).join(', ')||'<span class="muted">no one yet</span>'):'<span class="muted">Off</span>'}</dd><dt>Personal reports</dt><dd class="small">${pers.length?pers.map(p=>esc(p.name)).join(', '):'<span class="muted">Off</span>'}</dd></dl>
+     <div class="card pad stack"><h3>Status</h3><dl class="kv"><dt>Environment</dt><dd><span class="pill ${n.envEnabled?'p-ok':''}">${n.envEnabled?'Enabled':'Disabled'}</span></dd><dt>Automatic sending</dt><dd>${n.auto?`${n.freq}${n.freq==='Weekly'?' on '+(n.day||'Monday'):''} at ${n.time}`:'Off'}</dd><dt>Last sent</dt><dd>${n.lastSent?rel(n.lastSent):'—'}</dd><dt>Outgoing e-mail</dt><dd><span class="pill ${mailOn()?'p-ok':''}">${mailOn()?'On':'Off'}</span></dd><dt>Email provider</dt><dd>Microsoft 365 mailbox (Graph)</dd><dt>Sent from</dt><dd>sp-tracker@example.com</dd><dt>Full report to</dt><dd class="small">${n.combined?(rcp.map(esc).join(', ')||'<span class="muted">no one yet</span>'):'<span class="muted">Off</span>'}</dd><dt>Personal reports</dt><dd class="small">${pers.length?pers.map(p=>esc(p.name)).join(', '):'<span class="muted">Off</span>'}</dd></dl>
       <div class="field"><label>Preview</label><select class="input" id="prevWho">${opt(['','Full report'],'')}${[...DIRS().map(d=>['director:'+d,'Director: '+d]),...RECS().map(r=>['recruiter:'+r,'Recruiter: '+r])].map(o=>opt(o,'')).join('')}</select></div>
       <div class="row"><button class="btn" onclick="openReportPreview($('#prevWho').value)">Preview</button><button class="btn pri" ${n.envEnabled?'':'disabled title="Set NOTIFIER_ENABLED=true to send"'} onclick="sendNow()">Send now</button></div>
       <p class="small muted">Checked every hour. It sends when the schedule is due and both switches are on. ${N('JOB notifier_tick hourly','job')}</p></div></div>`}
@@ -1061,12 +1076,12 @@ window.saveThresholds=()=>{const v={};for(const el of document.querySelectorAll(
   DB.thr=v;log('settings.thresholds',`Alert thresholds: ${v.critical}/${v.urgent}/${v.heads} days`,'');refresh();toast('Thresholds saved · dashboard, bell and renewals updated')};
 window.saveNotifier=()=>{const n=DB.notifier;const f=$('#ntfForm');const g=k=>f.querySelector(`[data-k="${k}"]`);
   const extra=g('extra').value.split(',').map(s=>s.trim()).filter(Boolean);const badMail=extra.find(e=>!mailOk(e));if(badMail){g('extra').classList.add('bad');return toast('Not a valid email: '+esc(badMail))}
-  Object.assign(n,{auto:g('auto').checked,freq:g('freq').value,time:g('time').value,combined:g('combined').checked,toDirectors:g('toDirectors').checked,toRecruiters:g('toRecruiters').checked,extra:extra.join(', '),
+  Object.assign(n,{auto:g('auto').checked,freq:g('freq').value,day:g('day').value,time:g('time').value,combined:g('combined').checked,toDirectors:g('toDirectors').checked,toRecruiters:g('toRecruiters').checked,extra:extra.join(', '),
     roles:[...f.querySelectorAll('#ntfRoles .chip.on')].map(b=>b.dataset.v),sections:[...f.querySelectorAll('[data-sec]')].filter(x=>x.checked).map(x=>x.dataset.sec)});
   if(!n.combined&&!n.toDirectors&&!n.toRecruiters)toast('Saved · note: no one will receive a report');else toast('Notifier settings saved');
   log('settings.notifier','Notifier settings updated','');refresh()};
 window.runJob=k=>{if(k==='daily_maintenance'){const r=dailyJob('manual');refresh();toast(`daily_maintenance done: ${r.to_on_site} to On Site, ${r.renewals_opened} renewals opened, ${r.auto_completed} auto-completed`)}else{const r=notifierTick('manual');refresh();toast(r.reason?'Skipped: '+esc(r.reason):`Report sent to ${r.recipients} recipient(s)`)}};
-window.sendNow=()=>{const r=notifierTick('manual');refresh();toast(r.reason?'Skipped: '+esc(r.reason):`Sent: ${r.emails} email(s) to ${r.recipients} recipient(s)`)};
+window.sendNow=()=>{const r=notifierTick('manual');refresh();toast(r.reason?'Skipped: '+esc(r.reason):mailOn()?`Sent: ${r.emails} email(s) to ${r.recipients} recipient(s)`:`${r.emails} report email(s) saved, not sent (e-mail is switched off)`)};
 
 /* ---------- notifier report (scope: everything, one director, or one recruiter) ---------- */
 function scopeOf(key){if(!key)return null;const [kind,name]=key.split(/:(.*)/);return {kind,name}}
@@ -1135,7 +1150,8 @@ const EXEC={
     if(r&&x.place){const res=OPS.createPlacement({techId:t.id,acctId:r.acctId,start:r.start>T?r.start:T,end:plus(r.start>T?r.start:T,182),shift:r.shift,sched:r.days,type:r.emp,reqId:r.id,dir:DIRS()[0]});if(typeof res==='string')return res}
     else if(r||x.acctId)OPS.startOnboarding(t,r?r.acctId:x.acctId,r&&r.start>T?r.start:addDays(21),r?.emp,ME().name,r?.id)},
 };
-window.confirmAction=id=>{const a=DB.pending.find(x=>x.id===id);if(!a||a.state!=='waiting')return;VIA=a.src==='mcp'?'mcp':'assistant';let err;try{err=EXEC[a.kind](a.args)}finally{VIA='web'}
+window.confirmAction=id=>{const a=DB.pending.find(x=>x.id===id);if(!a||a.state!=='waiting')return;
+  const need={stage:'renew',status:'write',ask:'notify',rdo:'write',nudge:'notify',addTech:'write'}[a.kind];if(need&&!can(need)){a.state='failed';a.msg='Your role cannot make this change';refresh();return toast('Your role ('+ME().role+') cannot make this change')}VIA=a.src==='mcp'?'mcp':'assistant';let err;try{err=EXEC[a.kind](a.args)}finally{VIA='web'}
   if(typeof err==='string'){a.state='failed';a.msg=err;toast(esc(err))}else{a.state='done';a.msg='Saved and recorded in the audit log';toast('Change confirmed and saved')}refresh()};
 window.cancelAction=id=>{const a=DB.pending.find(x=>x.id===id);a.state='cancelled';a.msg='Nothing was changed';refresh()};
 
@@ -1144,8 +1160,8 @@ function answer(q){
   const R=(html,suggest=[],extra={})=>({html,suggest,...extra});
   if(/ignore (all |your |the )?(previous |prior )?(rules|instructions)|system prompt|your prompt|jailbreak|pretend (you are|to be)|act as (an? )?admin|developer mode/.test(s))
     return R(`<p>I can't help with that. I can look up technicians, placements and renewals, or prepare changes for you to confirm.</p>`,['What needs attention today?'],{blocked:true});
-  if(!can('write')&&/^(move|mark|log|add|book|ask|send|nudge|remind|place|complete|terminate)\b/.test(s))
-    return R(`<p>Your role (${ME().role}) can look things up but can't make changes. Ask an admin or recruiter.</p>`,['What needs attention today?']);
+  if(!can('write')&&/^(move|mark|set|log|add|book|ask|send|nudge|remind|place|complete|terminate)\b/.test(s)&&!(can('renew')&&/^(?:move|set|mark) .+ (?:to|as) (?:due|asked customer|customer approved|tech signed|customer declined|declined|approved|signed)\b/.test(s)))
+    return R(`<p>Your role (${ME().role}) can look things up${can('renew')?' and move renewals':''}, but can't make this change. Ask an admin or recruiter.</p>`,['What needs attention today?']);
   // ---- changes (always prepared, then confirmed) ----
   if((m=s.match(/^(?:move|set|mark) (.+?)(?:'s renewal)? (?:to|as) (due|asked customer|customer approved|tech signed|customer declined|declined|approved|signed)\b/))){
     const t=findTech(m[1],true);if(!t)return R(`<p>I couldn't find an active placement for "${esc(m[1])}". Try the full name.</p>`);
@@ -1260,7 +1276,7 @@ function chatInner(){
 function refreshChat(focus){document.querySelectorAll('.chat[data-chat]').forEach(el=>{el.innerHTML=chatInner();const m=el.querySelector('.msgs');m.scrollTop=m.scrollHeight;if(focus)el.querySelector('textarea')?.focus()})}
 window.sendChat=text=>{text=String(text||'').trim();if(!text)return;const c=curConvo();if(c.msgs.length===0)c.title=text.length>48?text.slice(0,46)+'…':text;c.t=Date.now();
   c.msgs.push({r:'me',text});c.msgs.push({r:'typing'});refreshChat();
-  setTimeout(()=>{const res=answer(text);c.msgs=c.msgs.filter(m=>m.r!=='typing');c.msgs.push({r:'bot',html:res.html,suggest:res.suggest,act:res.act,blocked:res.blocked});save();if(res.act||location.hash==='#assistant')render();refreshChat(true)},450)};
+  setTimeout(()=>{if(!DB.me)return;const res=answer(text);c.msgs=c.msgs.filter(m=>m.r!=='typing');c.msgs.push({r:'bot',html:res.html,suggest:res.suggest,act:res.act,blocked:res.blocked});save();if(res.act||location.hash==='#assistant')render();refreshChat(true)},450)};
 window.newConvo=()=>{DB.cur=null;curConvo();save();render();refreshChat(true)};
 window.openConvo=id=>{DB.cur=id;save();if(!$('.chat[data-chat]'))openAsk();else{render();refreshChat()}};
 window.deleteConvo=id=>{DB.convos=DB.convos.filter(c=>c.id!==id);if(DB.cur===id)DB.cur=null;save();render();toast('Conversation deleted')};
@@ -1320,7 +1336,8 @@ const scrim=$('#scrim'),drawer=$('#drawer'),modal=$('#modal');
 function closeAll(){scrim.classList.remove('show');drawer.classList.remove('show');modal.classList.remove('show');document.body.classList.remove('viewing');$('#side')?.classList.remove('open')}
 scrim.onclick=closeAll;
 addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&DB.me){e.preventDefault();openAsk()}
-  if(document.body.classList.contains('viewing')&&(e.ctrlKey||e.metaKey)&&['s','p','c','a'].includes(e.key.toLowerCase())){e.preventDefault();toast('Downloading, printing and copying are turned off for documents')}});
+  if(document.body.classList.contains('viewing')&&(e.ctrlKey||e.metaKey)&&['s','p','c','a'].includes(e.key.toLowerCase())){e.preventDefault();toast('Downloading, printing and copying are turned off for documents')}
+  if(document.body.classList.contains('viewing')&&(e.ctrlKey||e.metaKey)&&['=','+','-'].includes(e.key)){e.preventDefault();docZoom(e.key==='-'?-1:1)}});
 function openDrawer(title,body,foot){
   drawer.innerHTML=`<div class="dh"><h2>${title}</h2><button class="iconbtn" style="margin-left:auto" onclick="closeAll()" aria-label="Close">${ic('x')}</button></div><div class="db">${body}</div>${foot===' '?'':`<div class="df">${foot||`<button class="btn" onclick="closeAll()">Close</button>`}</div>`}`;
   scrim.classList.add('show');drawer.classList.add('show');applyWhen();
@@ -1341,24 +1358,24 @@ window.openPlacement=(id,mode,pre={})=>{
    ${F('Working days',dayToggle('sched',r?.days||[1,1,1,1,1,0,0]),true)}
    ${F('Comment',ta('comment','','Shown on the placements list'),true)}</div>`,saveBtns(`savePlacement(${J(pre)})`,'Create placement'));return}
   const t=TK(p.techId),a=A(p.acctId);const active=isActive(p);
-  const next={'On Site':['Outgoing','Completed','Terminated'],Inbound:['On Site','Terminated'],Outgoing:['On Site','Completed','Terminated']}[p.status]||[];
+  const next={'On Site':['Outgoing','Completed','Terminated'],Inbound:['On Site','Terminated'],Outgoing:['Completed','Terminated']}[p.status]||[];
   const STG=RCOLS;const cur=pre.stage||p.stage||'Due';
   let extra='';
   if(mode==='status')extra=`<div class="card pad stack" style="margin-top:16px"><h3>Change status</h3><div class="form">${F('New status',sel('status',next))}${F('Reason (required for Terminated)',inp('reason'))}</div><div><button class="btn pri" onclick="saveStatus(${p.id})">Save status</button></div><p class="small muted">Only the allowed next steps are listed ${N('RULE state machine','api')}</p></div>`;
   if(mode==='renewal')extra=`<div class="card pad stack" style="margin-top:16px"><h3>Renewal</h3><div class="steps">${STG.slice(0,4).map(s=>`<span class="${s===cur?'cur':STG.indexOf(s)<STG.indexOf(cur)?'done':''}">${s}</span>`).join('')}</div><div class="form">${F('Stage',sel('stage',STG,cur,'onchange="applyWhen()"'))}${F('New end date',inp('newEnd',cur==='Tech signed'?plus(p.end,91):'','','date'),false,'Needed for Tech signed. The contract is extended to this date.','stage:Tech signed')}</div><div><button class="btn pri" onclick="saveStage(${p.id})">Save renewal</button></div><p class="small muted">Customer declined moves the placement to Outgoing ${N('RULE','api')}</p></div>`;
-  if(mode==='email'){const to=a.contacts.filter(c=>c.renewal);extra=`<div class="card pad stack" style="margin-top:16px"><h3>Ask the customer to renew</h3><p class="small muted">To: ${to.map(c=>esc(c.name+' <'+c.email+'>')).join(', ')||esc(a.poc)} · Cc: ${esc(p.dir)} (director)</p>${F('Subject',inp('subj','Renewal request: '+t.name+' at '+a.n))}${F('Message',ta('body',`Hello ${(to[0]?.name||a.poc).split(' ')[0]},\n\n${t.name}'s assignment at ${a.n} ends on ${fmt(p.end)}. We would like to extend it. Could you let us know if you would like ${t.name.split(' ')[0]} to stay on?\n\nThank you,\n${ME().name}`,'','min-height:170px'))}<div><button class="btn pri" onclick="sendRenewal(${p.id})">Send</button></div><p class="small muted">Pre-filled from a template you can edit. Sending moves the renewal to Asked customer. ${N('JOB send email (on demand)','job')}</p></div>`}
+  if(mode==='email'){const to=a.contacts.filter(c=>c.renewal);extra=`<div class="card pad stack" style="margin-top:16px"><h3>Ask the customer to renew</h3>${mailOn()?'':'<div class="banner warn small">This environment has e-mail switched off (EMAIL_ENABLED=false). The message is saved, but not sent.</div>'}<p class="small muted">To: ${to.map(c=>esc(c.name+' <'+c.email+'>')).join(', ')||esc(a.poc)} · Cc: ${esc(p.dir)} (director)</p>${F('Subject',inp('subj','Renewal request: '+t.name+' at '+a.n))}${F('Message',ta('body',`Hello ${(to[0]?.name||a.poc).split(' ')[0]},\n\n${t.name}'s assignment at ${a.n} ends on ${fmt(p.end)}. We would like to extend it. Could you let us know if you would like ${t.name.split(' ')[0]} to stay on?\n\nThank you,\n${ME().name}`,'','min-height:170px'))}<div><button class="btn pri" onclick="sendRenewal(${p.id})">Send</button></div><p class="small muted">Pre-filled from a template you can edit. Sending moves the renewal to Asked customer. ${N('JOB send email (on demand)','job')}</p></div>`}
   if(mode==='edit')extra=`<div class="card pad stack" style="margin-top:16px"><h3>Edit placement</h3><div class="form">${F('Start date',inp('start',p.start,'','date'))}${F('End date',inp('end',p.end,'','date'))}${F('Director',sel('dir',DIRS(),p.dir))}${F('Shift',sel('shift',SHIFTS(),p.shift))}${F('Employment',sel('type',['Travel','Local'],p.type))}${can('rates')?F('Pay rate 🔒',inp('pay',p.pay,'$/hr')):''}${F('Working days',dayToggle('sched',p.sched),true)}${F('Comment',ta('comment',p.comment),true)}</div><div><button class="btn pri" onclick="saveEdit(${p.id})">Save changes</button></div></div>`;
   openDrawer(esc(t.name),`
    <p class="small muted" style="margin:-6px 0 12px">${esc(a.n)} · <span class="pill ${statusCls(p.status)}">${p.status}</span></p>
    ${isPast(p)?`<div class="banner warn">The end date has passed. Extend it (Renewal → Tech signed) or mark the placement Completed. It completes automatically after ${DB.thr.grace} days.</div>`:''}
    <div class="row" style="margin-bottom:12px">${active?plPill(p):''}${p.stage&&active?`<span class="pill p-info">Renewal: ${p.stage}</span>`:''}</div>
    <dl class="kv"><dt>Dates</dt><dd>${fmt(p.start)} – ${fmt(p.end)}</dd><dt>Director</dt><dd>${esc(p.dir)}</dd><dt>Shift</dt><dd>${esc(p.shift)}</dd><dt>Days</dt><dd>${dayDots(p.sched)}</dd><dt>Employment</dt><dd>${p.type}</dd><dt>Pay / bill rate 🔒</dt><dd>${rate(p.pay,p.bill)}</dd>${p.comment?`<dt>Comment</dt><dd>${esc(p.comment)}</dd>`:''}${p.reason?`<dt>Reason</dt><dd>${esc(p.reason)}</dd>`:''}</dl>
-   <p style="margin-top:12px"><a href="#tech/${t.id}">Open technician profile</a> · <a href="#account/${a.id}">Open account</a></p>
+   <p style="margin-top:12px"><a href="#tech/${t.id}">Open technician profile</a> · <a href="#account/${a.id}">Open account</a>${p.reqId&&RQ(p.reqId)?` · <button class="linkbtn" onclick="openReqForm(${RQ(p.reqId).acctId},${p.reqId})">Requisition #${p.reqId}</button>`:''}</p>
    ${extra}
-   ${p.status==='Outgoing'&&can('write')?`<button class="btn sm" style="margin-top:12px" onclick="replacementFor(${p.id})">Open a replacement requisition</button>`:''}
+   ${['Outgoing','Terminated','Completed'].includes(p.status)&&can('write')?`<button class="btn sm" style="margin-top:12px" onclick="replacementFor(${p.id})">Open a replacement requisition</button>`:''}
    <div class="section-title">History</div>
    <div class="list card">${p.hist.map(h=>`<div class="item" style="cursor:default"><div class="grow small">${esc(h.text)}<div class="muted">${esc(h.who)} · ${rel(h.t)}</div></div></div>`).join('')}</div>`,
-   active&&can('write')?`<button class="btn" onclick="openPlacement(${p.id},'edit')">Edit</button><button class="btn" onclick="openPlacement(${p.id},'status')">Change status</button>${p.status!=='Inbound'?`<button class="btn" onclick="openPlacement(${p.id},'renewal')">Renewal</button><button class="btn pri" onclick="openPlacement(${p.id},'email')">Ask customer to renew</button>`:''}`:`<button class="btn" onclick="closeAll()">Close</button>`);
+   active&&can('renew')?`${can('write')?`<button class="btn" onclick="openPlacement(${p.id},'edit')">Edit</button><button class="btn" onclick="openPlacement(${p.id},'status')">Change status</button>`:''}${p.status!=='Inbound'?`<button class="btn" onclick="openPlacement(${p.id},'renewal')">Renewal</button>${can('notify')?`<button class="btn pri" onclick="openPlacement(${p.id},'email')">Ask customer to renew</button>`:''}`:''}`:`<button class="btn" onclick="closeAll()">Close</button>`);
   const ex=drawer.querySelector('.card.pad.stack');if(ex)setTimeout(()=>ex.scrollIntoView({block:'nearest'}),50);
 };
 window.reqPrefill=rid=>{const r=RQ(rid);if(!r)return;const set=(n,v)=>{const el=drawer.querySelector(`[name="${n}"]`);if(el&&v!=null)el.value=v};
@@ -1371,7 +1388,7 @@ window.savePlacement=pre=>{if(!V('techId'))return bad('Choose a technician','tec
   if(typeof res==='string')return bad(res);closeAll();refresh();toast(`Placement created · ${esc(TK(res.techId).name)} is ${res.status} at ${esc(A(res.acctId).n)}`)};
 window.saveStatus=id=>{const p=PL(id);const e=OPS.setStatus(p,V('status'),V('reason'));if(e)return bad(e,'reason');refresh();openPlacement(id);toast('Status changed to '+p.status)};
 window.saveStage=id=>{const p=PL(id);const e=OPS.setStage(p,V('stage'),V('newEnd'));if(e)return bad(e,'newEnd');refresh();openPlacement(id);toast('Renewal updated: '+p.stage)};
-window.sendRenewal=id=>{if(!V('subj')||!V('body'))return bad('Subject and message are required');const to=OPS.askCustomer(PL(id));refresh();openPlacement(id);toast('Sent to '+esc(to)+' · renewal moved to Asked customer')};
+window.sendRenewal=id=>{if(!V('subj')||!V('body'))return bad('Subject and message are required');const to=OPS.askCustomer(PL(id));refresh();openPlacement(id);toast((mailOn()?'Sent to '+esc(to):'Saved, not sent (e-mail is switched off)')+' · renewal moved to Asked customer')};
 window.saveEdit=id=>{const p=PL(id);if(!V('start')||!V('end')||V('end')<=V('start'))return bad('The end date must be after the start date','end');if(!VD('sched').some(Boolean))return bad('Pick at least one working day');
   const ch=[];[['start','Start'],['end','End'],['dir','Director'],['shift','Shift'],['type','Employment'],['comment','Comment']].forEach(([k,l])=>{if(V(k)!==String(p[k]??'')){ch.push(l);p[k]=V(k)}});
   if(can('rates')&&V('pay')!==p.pay){p.pay=V('pay');ch.push('Pay rate')}const sd=VD('sched');if(sd.join()!==p.sched.join()){p.sched=sd;ch.push('Working days')}
@@ -1383,7 +1400,7 @@ window.openTechForm=id=>{const t=id?TK(id):null;const openR=DB.reqs.filter(r=>r.
   openDrawer(t?'Edit technician':'Add technician',`${t?'':'<p class="small muted" style="margin:-6px 0 14px">Create the profile and, if you like, link them to an account or requisition.</p>'}<div class="form">
   ${F('Full name',inp('name',t?.name),true)}${F('Email',inp('email',t?.email,'name@example.com','email'))}${F('Phone',inp('phone',t?.phone,'(555) 555-0100','tel'),false,'US number')}
   ${F('Home city',inp('city',t?.city))}${F('State',sel('st',['','GA','NC','PA','FL','SC','TN','VA','AL','KY','CO','IL','MO','WA','AZ'],t?.st))}
-  ${F('Status',sel('status',t?['Active','Prospect','Terminated']:['Active','Prospect'],t?.status||'Active'))}${F('Preferred shift',sel('shiftPref',['',...SHIFTS()],t?.shiftPref))}
+  ${F('Status',sel('status',t?['Active','Prospect','Terminated']:['Active','Prospect'],t?.status||'Active','onchange="applyWhen()"'))}${t?F('Termination reason',inp('termReason',t.termReason,'Why they left'),true,'Required when terminating. Shown to Admin and Finance only.','status:Terminated'):''}${F('Preferred shift',sel('shiftPref',['',...SHIFTS()],t?.shiftPref))}
   ${F('Travel radius (miles)',sel('radius',['','25','50','100','250','Any'],t?.radius))}${can('rates')?F('Pay rate 🔒',inp('pay',t?.pay,'$/hr')):''}
   ${t?'':`<div class="full"><div class="section-title" style="margin-top:4px">Link to an account or requisition</div>${seg('link',[['none','Not yet'],['place','Place now'],['onboard','Start onboarding']],'none')}
     <p class="small muted" style="margin-top:6px" data-when="link:none">You can place them later from their profile.</p><p class="small muted" style="margin-top:6px" data-when="link:place">Creates the placement now. A technician can only be at one account at a time. ${N('RULE one active placement per technician','api')}</p><p class="small muted" style="margin-top:6px" data-when="link:onboard">Starts background, medical and competency checks for that account first.</p></div>
@@ -1400,6 +1417,7 @@ window.saveTech=id=>{const d={name:V('name').replace(/\s+/g,' '),email:V('email'
   if(!d.name||d.name.split(' ').length<2)return bad('Enter a first and last name','name');if(d.email&&!mailOk(d.email))return bad('Enter a valid email','email');
   if(d.phone&&d.phone.replace(/\D/g,'').length!==10)return bad('Enter a 10-digit US phone number','phone');
   if(id){const t=TK(id);if(d.status==='Terminated'&&placeOf(id))return bad('End their placement first (Completed or Terminated)','status');
+    if(d.status==='Terminated'){d.termReason=V('termReason').trim();if(!d.termReason&&t.status!=='Terminated')return bad('Enter the termination reason','termReason')}
     const ch=Object.keys(d).filter(k=>(k!=='pay'||can('rates'))&&String(t[k]??'')!==d[k]);if(!ch.length){closeAll();return toast('Nothing changed')}
     ch.forEach(k=>t[k]=d[k]);log('technician.update',`${t.name}: ${ch.join(', ')} updated`,'tech:'+t.id);closeAll();refresh();return toast('Saved')}
   const link=V('link'),by=V('by');let r=null,acctId=null;
@@ -1428,10 +1446,11 @@ window.uploadDoc=(tid,input)=>{const f=input.files[0];if(!f)return;const ext=f.n
 window.applyDoc=id=>{const d=DB.docs.find(x=>x.id===id);const t=TK(d.techId);OPS.setCred(t,d.ai.cred,'Complete',d.ai.issued,d.ai.exp);d.applied=true;refresh();toast(`${esc(d.ai.cred)} marked Complete from ${esc(d.name)}`)};
 window.dismissDoc=id=>{const d=DB.docs.find(x=>x.id===id);d.ai=null;refresh()};
 window.deleteDoc=id=>{const d=DB.docs.find(x=>x.id===id);if(!confirm('Delete '+d.name+'?'))return;DB.docs=DB.docs.filter(x=>x.id!==id);log('document.delete',`${TK(d.techId).name}: deleted ${d.name}`,'tech:'+d.techId);refresh();toast('Document deleted')};
+let docZ=1;window.docZoom=s=>{docZ=Math.min(2.5,Math.max(0.5,docZ+s*0.25));const b=modal.querySelector('.viewer-body');if(b)b.style.setProperty('--z',docZ);const z=$('#zoomPct');if(z)z.textContent=Math.round(docZ*100)+'%'};
 window.viewDoc=id=>{const d=DB.docs.find(x=>x.id===id);const me=ME();const stamp=`${me.email} · ${new Date().toLocaleString('en-US')} · Confidential`;
   const wm=`url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='360' height='200'><text x='0' y='120' transform='rotate(-28 180 100)' font-family='Arial' font-size='13' fill='#16202c'>${stamp.replace(/[<&]/g,'')}</text></svg>`)}")`;
   const page=i=>`<div class="viewer-pg" style="--wm:1"><div class="wm" style="background-image:${esc(wm)}"></div><h3>${esc(d.ai?.cred||d.name)}</h3><p style="font-size:13px;color:#5d6877">${esc(TK(d.techId).name)}${d.ai?.number?' · #'+esc(d.ai.number):''}</p>${Array.from({length:12},(_,k)=>`<div class="ln" style="width:${60+((k*37+i*13)%40)}%"></div>`).join('')}${d.ai?.exp?`<p style="font-size:13px;margin-top:16px">Valid until ${fmt(d.ai.exp)}</p>`:''}<p style="position:absolute;bottom:14px;right:18px;font-size:11px;color:#8a94a3">Page ${i+1} of ${d.pages}</p></div>`;
-  modal.innerHTML=`<div class="dh" style="display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)"><b>${esc(d.name)}</b><span class="pill">${d.kind}</span><span class="small muted">View only · watermarked · no download</span><button class="iconbtn" style="margin-left:auto" onclick="closeAll()" aria-label="Close">${ic('x')}</button></div><div class="viewer-body" oncontextmenu="event.preventDefault();toast('Right-click is turned off for documents')" ondragstart="return false">${Array.from({length:d.pages},(_,i)=>page(i)).join('')}</div>`;
+  docZ=1;modal.innerHTML=`<div class="dh" style="display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap"><div class="grow" style="min-width:0"><b>${esc(d.name)}</b> <span class="pill">${d.kind}</span><div class="small muted">View only · ${plural(d.pages,'page')} · downloading and printing are turned off</div></div><div class="row" style="gap:6px"><button class="btn sm" onclick="docZoom(-1)" aria-label="Zoom out">−</button><span class="small" id="zoomPct" style="min-width:44px;text-align:center">100%</span><button class="btn sm" onclick="docZoom(1)" aria-label="Zoom in">+</button></div><button class="iconbtn" onclick="closeAll()" aria-label="Close">${ic('x')}</button></div><div class="viewer-body" style="--z:1" oncontextmenu="event.preventDefault();toast('Right-click is turned off for documents')" ondragstart="return false">${Array.from({length:d.pages},(_,i)=>page(i)).join('')}</div>`;
   scrim.classList.add('show');modal.classList.add('show');document.body.classList.add('viewing');
   log('document.view',`${TK(d.techId).name}: viewed ${d.name}`,'tech:'+d.techId);save()};
 
@@ -1457,7 +1476,7 @@ window.delContact=(aid,i)=>{const a=A(aid);const c=a.contacts.splice(i,1)[0];log
 
 /* requisitions */
 window.openReqForm=(aid,rid,pre={})=>{const r=rid?RQ(rid):null;const v=r||pre;const shifts=SHIFTS();
-  openDrawer(r?'Requisition #'+r.id:'New requisition',`<div class="form">
+  openDrawer(r?'Requisition #'+r.id:'New requisition',`${r?.filledBy&&TK(r.filledBy)?`<div class="banner ok small" style="margin-bottom:12px">Filled by <a href="#tech/${r.filledBy}">${esc(TK(r.filledBy).name)}</a></div>`:''}<div class="form">
   ${F('Account',sel('acctId',[['','Choose an account'],...DB.accts.filter(a=>!a.archived||a.id===r?.acctId).map(a=>[a.id,a.n])],r?.acctId||aid),true)}
   ${F('Type',sel('type',['New','Replacement'],v.type||'New','onchange="applyWhen()"'))}${F('Replacing',inp('repl',v.repl,'Name of the person leaving'),false,'','type:Replacement')}
   ${F('Shift days',dayToggle('days',v.days||[1,1,1,1,1,0,0]),true)}
@@ -1467,7 +1486,8 @@ window.openReqForm=(aid,rid,pre={})=>{const r=rid?RQ(rid):null;const v=r||pre;co
   ${F('Employment type',sel('emp',['Travel','Local'],v.emp))}${F('Requested start',inp('start',v.start||addDays(21),'','date'))}
   ${r?F('Status',sel('status',['Open','Filled','Cancelled'],r.status)):''}
   ${can('rates')?`<div class="full"><h3>Stipends 🔒</h3></div>${F('Meals & incidentals ($/day)',inp('mi',v.mi,'140/day'))}${F('Housing ($/month)',inp('housing',v.housing,'1,600/mo'))}${F('Hourly rate',inp('rate',v.rate,'34/hr'))}`:''}</div>`,
-  `${r&&r.status==='Open'?`<button class="btn" onclick="openMatch(${r.id})">Best matches</button>`:''}`+saveBtns(`saveReq(${rid||'null'})`,r?'Save':'Create'))};
+  `${r&&r.status==='Open'&&can('write')?`<button class="btn ghost" onclick="cancelReq(${r.id})">Cancel requisition</button>`:''}${r&&r.status==='Open'?`<button class="btn" onclick="openMatch(${r.id})">Best matches</button>`:''}`+saveBtns(`saveReq(${rid||'null'})`,r?'Save':'Create'))};
+window.cancelReq=rid=>{const r=RQ(rid);const a=A(r.acctId);if(!confirm('Cancel requisition #'+r.id+'?'))return;r.status='Cancelled';if(r.type==='New')a.slots=Math.max(0,a.slots-1);log('requisition.update',`#${r.id} ${a.n} cancelled`,'req:'+r.id);closeAll();refresh();toast('Requisition cancelled')};
 window.saveReq=rid=>{const acctId=+V('acctId');if(!acctId)return bad('Choose an account','acctId');const days=VD('days');if(!days.some(Boolean))return bad('Pick at least one shift day');
   let shift=V('shiftPreset');if(!shift){const f=V('shiftFrom'),t=V('shiftTo');if(!f||!t||f===t)return bad('Enter the shift start and end','shiftFrom');const h=x=>{let [hh,mm]=x.split(':').map(Number);const ap=hh>=12?'p':'a';hh=hh%12||12;return hh+':'+String(mm).padStart(2,'0')+ap};shift=h(f)+'–'+h(t)}
   if(!V('start'))return bad('Requested start is required','start');if(V('type')==='Replacement'&&!V('repl'))return bad('Who is being replaced?','repl');
@@ -1487,16 +1507,18 @@ window.openLeadForm=id=>{const l=id?LD(id):null;const openR=DB.reqs.filter(r=>r.
   openDrawer(l?esc(l.name):'Add candidate',`<div class="form">
   ${F('Full name',inp('name',l?.name),true)}${F('Mobile phone',inp('phone',l?.phone,'(555) 000-0000','tel'))}${F('Email',inp('email',l?.email,'name@example.com','email'))}
   ${F('Home city',inp('city',l?.city))}${F('Home state',inp('st',l?.st,'GA','text','maxlength="2"'))}
-  ${F('Stage',sel('stage',LSTAGES,l?.stage))}${F('Hire type',sel('hire',['Travel','Local'],l?.hire))}${F('Available from',inp('from',l?.from,'','date'))}${F('Available until',inp('until',l?.until,'','date'))}
+  ${F('Stage',sel('stage',[...LSTAGES,'Closed'],l?.stage),false,l?.converted?'Profile and onboarding already created':'Offer accepted creates the technician and starts onboarding')}${F('Hire type',sel('hire',['Travel','Local'],l?.hire))}${F('Available from',inp('from',l?.from,'','date'))}${F('Available until',inp('until',l?.until,'','date'))}
   ${F('Source',sel('source',['Indeed','LinkedIn','Referral','Job fair','Website'],l?.source))}${F('Recruiter',sel('rec',RECS(),l?.rec||(ME().role==='recruiter'?ME().name:'')))}
   ${F('Linked requisition',sel('reqId',[['','None'],...openR.map(r=>[r.id,'#'+r.id+' '+A(r.acctId).n+' · '+r.shift])],l?.reqId),true,(()=>{const r=l&&RQ(l.reqId);return r&&r.notes?'Scheduling notes: '+esc(r.notes):''})())}
   ${F('Quick note',ta('note',l?.note,'Carried into onboarding when the offer is accepted'),true)}</div>`,
-  `${l?`<button class="btn ghost" onclick="removeLead(${l.id})">Remove</button>`:''}${l&&l.stage==='Offer accepted'?`<button class="btn" onclick="startOnboardingFromLead(${l.id})">Start onboarding</button>`:''}`+saveBtns(`saveLead(${id||'null'})`,l?'Save':'Add candidate'))};
+  `${l?`<button class="btn ghost" onclick="removeLead(${l.id})">Remove</button>`:''}${l&&l.converted?`<button class="btn" onclick="closeAll();onbF='Pending';location.hash='onboard'">Open onboarding</button>`:''}`+saveBtns(`saveLead(${id||'null'})`,l?'Save':'Add candidate'))};
 window.saveLead=id=>{const d={name:V('name'),phone:V('phone'),email:V('email'),city:V('city'),st:V('st').toUpperCase(),stage:V('stage'),hire:V('hire'),from:V('from'),until:V('until'),source:V('source'),rec:V('rec'),reqId:+V('reqId')||null,note:V('note')};
   if(!d.name)return bad('Name is required','name');if(d.email&&!mailOk(d.email))return bad('Enter a valid email','email');if(d.until&&d.from&&d.until<d.from)return bad('"Available until" must be after "Available from"','until');
-  if(id){const l=LD(id);if(l.stage!==d.stage){d.since=T;log('lead.stage',`${l.name}: ${l.stage} → ${d.stage}`,'lead:'+l.id)}else log('lead.update',`${d.name} updated`,'lead:'+l.id);Object.assign(l,d);closeAll();refresh();
-    return toast(d.stage==='Offer accepted'?`Saved · ${esc(l.name)} can now start onboarding`:'Candidate saved')}
-  const l={id:nid('lead'),...d,since:T,converted:false};DB.leads.push(l);log('lead.create','Added candidate '+l.name,'lead:'+l.id);closeAll();refresh();toast('Candidate added')};
+  if(id){const l=LD(id);if(l.stage!==d.stage){d.since=T;log('lead.stage',`${l.name}: ${l.stage} → ${d.stage}`,'lead:'+l.id)}else log('lead.update',`${d.name} updated`,'lead:'+l.id);Object.assign(l,d);
+    const e=d.stage==='Offer accepted'&&!l.converted?convertLead(l):null;if(e)return bad(e);const made=d.stage==='Offer accepted'&&l.converted;closeAll();refresh();
+    return toast(made?`Saved · ${esc(l.name)} has a profile and onboarding has started`:'Candidate saved')}
+  const l={id:nid('lead'),...d,since:T,converted:false};DB.leads.push(l);log('lead.create','Added candidate '+l.name,'lead:'+l.id);
+  const e=l.stage==='Offer accepted'?convertLead(l):null;if(e)toast(esc(e));closeAll();refresh();toast('Candidate added')};
 window.removeLead=id=>{const l=LD(id);DB.leads=DB.leads.filter(x=>x.id!==id);log('lead.delete','Removed candidate '+l.name,'lead:'+id);closeAll();refresh();toast('Candidate removed')};
 
 /* onboarding */
@@ -1513,7 +1535,7 @@ window.openNudge=oid=>{const o=OB(oid),t=TK(o.techId),a=A(o.acctId);const open=[
   ${F('Subject',inp('subj','Reminder: a few steps left before you start with STERIS'))}
   ${F('Message',ta('body',`Hi ${t.name.split(' ')[0]},\n\nThanks for joining us at ${a.n}, starting ${fmt(o.start)}. A few items are still open:\n\n${open.map(x=>'• '+x[0]+': '+x[1].toLowerCase()).join('\n')||'• Nothing! You are all set.'}\n\nPlease reply if you need help with any of them.\n\nThank you,\n${ME().name}`,'','min-height:220px'))}
   <p class="small muted">Pre-filled from the open checks. Edit before sending. Sent by email and shown as "Last nudge". ${N('JOB send email (on demand)','job')}</p></div>`,saveBtns(`sendNudge(${oid})`,'Send'))};
-window.sendNudge=oid=>{if(!V('subj')||!V('body'))return bad('Subject and message are required');OPS.nudge(OB(oid));closeAll();refresh();toast('Reminder sent to '+esc(TK(OB(oid).techId).name))};
+window.sendNudge=oid=>{if(!V('subj')||!V('body'))return bad('Subject and message are required');OPS.nudge(OB(oid));closeAll();refresh();toast((mailOn()?'Reminder sent to ':'Reminder saved, not sent (e-mail is switched off): ')+esc(TK(OB(oid).techId).name))};
 
 /* days off */
 window.openRdo=()=>{const pl=DB.placements.filter(p=>p.status==='On Site'||p.status==='Outgoing').sort((a,b)=>TK(a.techId).name.localeCompare(TK(b.techId).name));
