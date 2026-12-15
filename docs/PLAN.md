@@ -3,7 +3,7 @@
 **Status:** v0.2 · build started 15 Dec 2026 (backend, frontend and deployment in place)
 **Sources:** `SP-Traveler-Tracker-Discovery.pdf` (22 slides) + a read-only walk-through of every route and form of the live app (tracker.tekgomed.com, admin login, 15 Dec 2026; all write requests were blocked during the walk-through)
 **Brand:** STERIS · primary `#016ac9` · `steris-logo.svg` (light UI) / `steris-logo-dark.svg` (dark UI)
-**Wireframe:** `wireframe/index.html` (open in a browser; no build step)
+**Wireframe / demo:** `wireframe/index.html` (open in a browser; no build step). Every screen, form, filter and the assistant work on sample data kept in the browser.
 
 > Way of working: **wireframe → review & change → freeze screens → build real code.**
 > Coding started on 15 Dec 2026 at the product owner's request.

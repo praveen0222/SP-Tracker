@@ -8,7 +8,7 @@ Places, renews and supports sterile processing technicians at STERIS hospital cu
 | `frontend/` | React + Vite web app (light and dark themes, STERIS brand `#016ac9`) |
 | `deployment/` | Dockerfiles, docker-compose, `.env` templates, Azure Bicep |
 | `docs/` | All documentation. Start at [docs/README.md](docs/README.md) |
-| `wireframe/` | Clickable wireframe, kept in line with the built app |
+| `wireframe/` | Working demo of the built app: every screen, form and the assistant work on sample data in the browser |
 
 **Guides:** [Run locally](docs/LOCAL-SETUP.md) · [Deploy to Azure (ACR, Bicep, environment values)](docs/DEPLOYMENT-AZURE.md) · [Plan and decisions](docs/PLAN.md) · [Every setting explained](deployment/.env.example)
 

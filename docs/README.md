@@ -11,7 +11,7 @@ Everything about SP Traveler Tracker, the staffing tracker for STERIS sterile pr
 | Understand the product, the rules and the design decisions | [PLAN.md](PLAN.md) |
 | See how sign-in, data and documents are protected | [SECURITY.md](SECURITY.md) |
 | Get open business and technical questions answered | [SP-Tracker-Clarification-Questions.pdf](SP-Tracker-Clarification-Questions.pdf) |
-| Click through the screens without running anything | [../wireframe/index.html](../wireframe/index.html) (open it in a browser) |
+| Demo the app end to end without running anything | [../wireframe/index.html](../wireframe/index.html) (open it in a browser; changes are kept in that browser, "Reset demo data" starts over) |
 
 ## What is in this folder
 
@@ -46,4 +46,4 @@ The first argument is where the PDF is written, the second is the logo shown on 
 | `../frontend/` | React + Vite web app |
 | `../deployment/` | Dockerfiles, docker-compose, nginx config, `.env` templates, Azure Bicep template |
 | [../deployment/.env.example](../deployment/.env.example) | Every setting explained, with where to find each value |
-| `../wireframe/` | Clickable wireframe kept in line with the built app |
+| `../wireframe/` | Working demo of the built app (sample data, in the browser) |
