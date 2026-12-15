@@ -22,9 +22,9 @@ Everything about SP Traveler Tracker, the staffing tracker for STERIS sterile pr
 | `DEPLOYMENT-AZURE.md` | Step-by-step Azure deployment: the Entra app registration, Azure OpenAI, Bicep, building and pushing images to Azure Container Registry (ACR), environment values, updates, rollback and go-live checklist. | DevOps / IT |
 | `SECURITY.md` | How sign-in (server-side Microsoft sign-in, HttpOnly session cookie, CSRF), data and the view-only document viewer are protected, and what DevTools can and can't show. | IT, security reviewers, developers |
 | `PLAN.md` | The product plan: business objective, users and roles, end-to-end process, architecture, database options (SQLite or Azure SQL), data model, where AI is and isn't used, Celery jobs, repository layout, delivery phases and open questions. | Product owner, developers |
-| `SP-Tracker-Clarification-Questions.pdf` | Questionnaire for business analysts and other parties: 131 questions across 17 sections (users and roles, technicians, placements, renewals, accounts, requisitions, recruitment, onboarding and portals, credentials, days off, notifier email, reports, AI and MCP, Azure hosting, security, integrations, usability), with an answer column. | Business analysts, stakeholders |
+| `SP-Tracker-Clarification-Questions.pdf` | Short questionnaire for the business: 22 plain-language questions across 7 sections (who can see what, technicians and placements, renewals, onboarding, credentials and documents, days off, emails), only where we need their rules rather than our assumptions. Answer column included. | Business owners, operations |
 | `SP-Tracker-Clarification-Questions.docx` | Word version of the same questionnaire. | Business analysts, stakeholders |
-| `build_questions_pdf.py` | Script that generates the questionnaire PDF. Edit the question list in it, then run it again (see below). | Whoever maintains the questions |
+| `build_questions_pdf.py` | Script that generates the questionnaire PDF. Edit the `SECTIONS` list in it, then run it again (see below). Keep the Word version in step by hand. | Whoever maintains the questions |
 
 ### Rebuilding the questionnaire PDF
 
