@@ -12,6 +12,7 @@ Everything about SP Traveler Tracker, the staffing tracker for STERIS sterile pr
 | See how sign-in, data and documents are protected | [SECURITY.md](SECURITY.md) |
 | Get open business and technical questions answered | [SP-Tracker-Clarification-Questions.pdf](SP-Tracker-Clarification-Questions.pdf) |
 | Demo the app end to end without running anything | [../wireframe/index.html](../wireframe/index.html) (open it in a browser; changes are kept in that browser, "Reset demo data" starts over) |
+| Prepare and give a demo to executives | [SP-Tracker-Demo-Guide.pdf](SP-Tracker-Demo-Guide.pdf) (every route with screenshots: why, what, how to demo, what to say, likely questions) |
 
 ## What is in this folder
 
@@ -23,6 +24,7 @@ Everything about SP Traveler Tracker, the staffing tracker for STERIS sterile pr
 | `SECURITY.md` | How sign-in (server-side Microsoft sign-in, HttpOnly session cookie, CSRF), data and the view-only document viewer are protected, and what DevTools can and can't show. | IT, security reviewers, developers |
 | `PLAN.md` | The product plan: business objective, users and roles, end-to-end process, architecture, database options (SQLite or Azure SQL), data model, where AI is and isn't used, Celery jobs, repository layout, delivery phases and open questions. | Product owner, developers |
 | `SP-Tracker-Clarification-Questions.pdf` | Short questionnaire for the business: 22 plain-language questions across 7 sections (who can see what, technicians and placements, renewals, onboarding, credentials and documents, days off, emails), only where we need their rules rather than our assumptions. Answer column included. | Business owners, operations |
+| `SP-Tracker-Demo-Guide.pdf` | Presenter guide for the working demo: setup checklist, a 15-minute script, a route map, then each screen with a screenshot, why it exists, what it shows, click-by-click demo steps, a line to say and answers to likely executive questions. Ends with executive Q&A and what is simulated in the demo. | Whoever presents the demo |
 | `SP-Tracker-Clarification-Questions.docx` | Word version of the same questionnaire. | Business analysts, stakeholders |
 | `build_questions_pdf.py` | Script that generates the questionnaire PDF. Edit the `SECTIONS` list in it, then run it again (see below). Keep the Word version in step by hand. | Whoever maintains the questions |
 
