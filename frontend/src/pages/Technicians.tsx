@@ -14,12 +14,13 @@ export default function Technicians() {
   const { can } = useSession();
   const [q, setQ] = useState("");
   const [offset, setOffset] = useState(0);
+  const [limit, setLimit] = useState(25);
   const status = sp.get("status") ?? "";
   const placement = sp.get("placement") ?? "";
   const [adding, setAdding] = useState(sp.get("new") === "1");
   const list = useQuery({
-    queryKey: ["technicians", q, status, placement, offset],
-    queryFn: () => get(`/technicians${qs({ q, status, placement, limit: 50, offset })}`),
+    queryKey: ["technicians", q, status, placement, limit, offset],
+    queryFn: () => get(`/technicians${qs({ q, status, placement, limit, offset })}`),
   });
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); setSp(n); setOffset(0); };
 
@@ -59,7 +60,7 @@ export default function Technicians() {
             </tbody>
           </table>
           {list.data.items.length === 0 && <Empty>No technicians match these filters.</Empty>}
-          <Pager total={list.data.total} limit={50} offset={offset} onChange={setOffset} />
+          <Pager total={list.data.total} limit={limit} offset={offset} onChange={setOffset} onLimit={(n) => { setLimit(n); setOffset(0); }} />
         </div>
       )}
       {adding && <AddTechnician onClose={() => setAdding(false)} onDone={(tid) => { setAdding(false); nav(`/technicians/${tid}`); }} />}

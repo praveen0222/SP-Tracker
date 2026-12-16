@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { get, patch, post } from "../api";
 import { ago, usDate } from "../format";
 import { useSession } from "../session";
-import { Drawer, Empty, ErrorBox, Field, Loading, useToast } from "../components/ui";
+import { Drawer, Empty, ErrorBox, Field, Loading, usePaged, useToast } from "../components/ui";
 
 const CHECKS = ["Pending", "Scheduled", "Clear", "Failed"];
 const CHECK_CLASS: Record<string, string> = { Clear: "p-ok", Scheduled: "p-info", Failed: "p-bad", Pending: "" };
@@ -18,6 +18,7 @@ export default function Onboarding() {
   const [nudge, setNudge] = useState<any>(null);
   const [err, setErr] = useState<unknown>(null);
   const list = useQuery({ queryKey: ["onboarding", status], queryFn: () => get(`/onboarding?status=${encodeURIComponent(status)}`) });
+  const pg = usePaged<any>(list.data?.items, 10, undefined, status);
 
   async function update(o: any, body: any, msg: string) {
     setErr(null);
@@ -43,7 +44,7 @@ export default function Onboarding() {
         <div className="card tablewrap">
           <table className="stack-t">
             <thead><tr><th>New hire</th><th>Account</th><th>Start</th><th>Background</th><th>Medical</th><th>Competency</th><th>Last nudge</th><th></th></tr></thead>
-            <tbody>{list.data.items.map((o: any) => (
+            <tbody>{pg.rows.map((o: any) => (
               <tr key={o.id} style={{ cursor: "default" }}>
                 <td><a href="#" onClick={(e) => { e.preventDefault(); nav(`/technicians/${o.technician.id}`); }}>{o.technician.name}</a><div className="muted small">{o.recruiter ?? ""}</div></td>
                 <td>{o.account?.name ?? "—"}</td><td>{usDate(o.start_date)}</td>
@@ -74,6 +75,7 @@ export default function Onboarding() {
             ))}</tbody>
           </table>
           {list.data.items.length === 0 && <Empty>No one here.</Empty>}
+          {pg.pager}
         </div>
       )}
       {nudge && <NudgeDrawer o={nudge} onClose={() => setNudge(null)} />}

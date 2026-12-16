@@ -7,7 +7,7 @@ import { useLists, useSession } from "../session";
 import { DayPicker, Days, DaysLeft, Drawer, Empty, ErrorBox, Field, Icon, Loading, Pager, Pill, StatusPill, useToast } from "../components/ui";
 
 const NEXT: Record<string, string[]> = { Inbound: ["On Site", "Terminated"], "On Site": ["Outgoing", "Completed", "Terminated"], Outgoing: ["Completed", "Terminated"] };
-export const STAGES = ["Due", "Asked customer", "Customer approved", "Tech signed", "Customer declined"];
+export const STAGES = ["Due", "Asked Customer", "Customer approved", "Tech signed", "Customer declined"];
 
 export default function Placements() {
   const { id } = useParams();
@@ -16,13 +16,14 @@ export default function Placements() {
   const { can } = useSession();
   const lists = useLists();
   const [offset, setOffset] = useState(0);
+  const [limit, setLimit] = useState(25);
   const f = {
     status: sp.get("status") ?? "active", severity: sp.get("severity") ?? "", account_id: sp.get("account") ?? "",
     director_id: sp.get("director") ?? "", ends_within_days: sp.get("ends") ?? "", q: sp.get("q") ?? "",
   };
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); setSp(n); setOffset(0); };
   const accounts = useQuery({ queryKey: ["accounts", "all"], queryFn: () => get("/accounts?limit=200") });
-  const list = useQuery({ queryKey: ["placements", f, offset], queryFn: () => get(`/placements${qs({ ...f, limit: 100, offset })}`) });
+  const list = useQuery({ queryKey: ["placements", f, limit, offset], queryFn: () => get(`/placements${qs({ ...f, limit, offset })}`) });
 
   return (
     <>
@@ -66,7 +67,7 @@ export default function Placements() {
             </tbody>
           </table>
           {list.data.items.length === 0 && <Empty>No placements match these filters.</Empty>}
-          <Pager total={list.data.total} limit={100} offset={offset} onChange={setOffset} />
+          <Pager total={list.data.total} limit={limit} offset={offset} onChange={setOffset} onLimit={(n) => { setLimit(n); setOffset(0); }} />
         </div>
       )}
       {sp.get("new") && <NewPlacement technicianId={sp.get("technician")} requisitionId={sp.get("requisition")} onClose={() => set("new", "")} />}
@@ -150,7 +151,7 @@ export function PlacementDrawer({ id, onClose }: { id: number; onClose: () => vo
         <>
           {can("ops.write") && <button className="btn" onClick={() => setMode("status")}>Change status</button>}
           {can("renewal.decide") && x.status !== "Inbound" && <button className="btn" onClick={() => setMode("renewal")}>Renewal</button>}
-          {can("notify.send") && x.status !== "Inbound" && <button className="btn pri" onClick={() => setMode("email")}>Ask customer to renew</button>}
+          {can("notify.send") && x.status !== "Inbound" && <button className="btn pri" onClick={() => setMode("email")}>Ask Customer to renew</button>}
         </>
       ) : undefined}>
       {x.needs_review && <div className="banner warn">The end date has passed. Extend it, or mark the placement completed.</div>}
@@ -241,7 +242,7 @@ function RenewalEmail({ p, onDone, onError }: FormProps) {
   const d = draft.data;
   return (
     <div className="card pad stack" style={{ marginTop: 16 }}>
-      <h3>Ask the customer to renew</h3>
+      <h3>Ask the Customer to renew</h3>
       {!config.email_enabled && <div className="banner warn small">This environment has e-mail switched off (EMAIL_ENABLED=false). The message is saved, but not sent.</div>}
       <p className="small muted">To: {d.to.length ? d.to.join(", ") : "no renewal contact on this account"} {d.cc.length > 0 && `· Cc: ${d.cc.join(", ")}`}</p>
       <Field label="Subject"><input className="input" value={subject ?? d.subject} onChange={(e) => setSubject(e.target.value)} /></Field>

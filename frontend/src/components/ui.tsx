@@ -135,13 +135,57 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 export const useToast = () => useContext(ToastCtx);
 
 /* ---------------- pager ---------------- */
-export function Pager({ total, limit, offset, onChange }: { total: number; limit: number; offset: number; onChange: (o: number) => void }) {
-  if (total <= limit) return null;
+export const PAGE_SIZES = [10, 25, 50];
+
+/** Pagination footer: "Showing 1–10 of 40", rows per page, Previous, page numbers, Next. */
+export function Pager({ total, limit, offset, onChange, onLimit, sizes = PAGE_SIZES, note }: {
+  total: number; limit: number; offset: number; onChange: (o: number) => void;
+  onLimit?: (n: number) => void; sizes?: number[]; note?: ReactNode;
+}) {
+  if (!total) return null;
+  const page = Math.floor(offset / limit) + 1;
+  const pages = Math.max(1, Math.ceil(total / limit));
+  const lo = Math.max(1, Math.min(page - 2, pages - 4));
+  const hi = Math.min(pages, lo + 4);
+  const nums: number[] = []; // 0 marks a gap
+  if (lo > 1) { nums.push(1); if (lo > 2) nums.push(0); }
+  for (let i = lo; i <= hi; i++) nums.push(i);
+  if (hi < pages) { if (hi < pages - 1) nums.push(0); nums.push(pages); }
+  const goto = (p: number) => onChange((p - 1) * limit);
   return (
     <div className="pager">
-      {offset + 1}–{Math.min(offset + limit, total)} of {total}
-      <button className="btn sm" disabled={offset === 0} onClick={() => onChange(Math.max(0, offset - limit))}>Previous</button>
-      <button className="btn sm" disabled={offset + limit >= total} onClick={() => onChange(offset + limit)}>Next</button>
+      <span>Showing <b>{offset + 1}–{Math.min(offset + limit, total)}</b> of <b>{total}</b>{note ? <> {note}</> : null}</span>
+      <div className="pg-ctl">
+        {onLimit && (
+          <label className="row" style={{ gap: 6 }}>Rows per page
+            <select className="input" aria-label="Rows per page" value={limit} onChange={(e) => onLimit(Number(e.target.value))}>
+              {sizes.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </label>
+        )}
+        {pages > 1 && (
+          <>
+            <button className="btn sm" disabled={page === 1} onClick={() => goto(page - 1)}>Previous</button>
+            {nums.map((n, i) => n === 0
+              ? <span key={`gap${i}`} className="pg-gap">…</span>
+              : <button key={n} className={`btn sm pg-n${n === page ? " on" : ""}`} aria-label={`Page ${n}`} aria-current={n === page ? "page" : undefined} onClick={() => goto(n)}>{n}</button>)}
+            <button className="btn sm" disabled={page === pages} onClick={() => goto(page + 1)}>Next</button>
+          </>
+        )}
+      </div>
     </div>
   );
+}
+
+/** Client-side paging for lists the API returns whole. The page resets when resetKey changes (a filter or search). */
+export function usePaged<T>(items: T[] | undefined, size = 10, sizes: number[] = PAGE_SIZES, resetKey?: unknown) {
+  const [limit, setLimit] = useState(size);
+  const [offset, setOffset] = useState(0);
+  useEffect(() => { setOffset(0); }, [resetKey]);
+  const all = items ?? [];
+  const total = all.length;
+  const safe = offset >= total ? Math.max(0, Math.floor((total - 1) / limit) * limit) : offset;
+  const rows = all.slice(safe, safe + limit);
+  const pager = <Pager total={total} limit={limit} offset={safe} onChange={setOffset} onLimit={(n) => { setLimit(n); setOffset(0); }} sizes={sizes} />;
+  return { rows, pager };
 }

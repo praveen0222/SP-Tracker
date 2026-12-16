@@ -136,7 +136,7 @@ class PlacementSearch(BaseModel):
     director_id: int | None = None
     status: Literal["Inbound", "On Site", "Outgoing", "Completed", "Terminated", "active"] = "active"
     ends_within_days: int | None = Field(None, ge=0, le=365)
-    renewal_stage: Literal["Due", "Asked customer", "Customer approved", "Tech signed", "Customer declined"] | None = None
+    renewal_stage: Literal["Due", "Asked Customer", "Customer approved", "Tech signed", "Customer declined"] | None = None
     needs_review_only: bool = False
     limit: int = Field(15, ge=1, le=MAX_ROWS)
 

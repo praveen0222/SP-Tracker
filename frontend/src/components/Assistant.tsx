@@ -73,7 +73,7 @@ export function ActionCard({ action, onChange }: { action: PendingAction; onChan
 }
 
 const SUGGESTIONS: Record<string, string[]> = {
-  default: ["Who ends in the next 30 days?", "Which renewals are waiting on the customer?", "Show open requisitions and best matches"],
+  default: ["Who ends in the next 30 days?", "Which renewals are waiting on the Customer?", "Show open requisitions and best matches"],
   director: ["Which of my contracts end this month?", "Renewals waiting on a decision", "Past-end placements to review"],
   recruiter: ["Best matches for the newest requisition", "New hires with checks still pending", "Add a technician and link them to a requisition"],
 };

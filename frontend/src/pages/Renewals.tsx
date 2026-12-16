@@ -6,7 +6,7 @@ import { useSession } from "../session";
 import { DaysLeft, ErrorBox, Loading, Pill, useToast } from "../components/ui";
 import { PlacementDrawer, STAGES } from "./Placements";
 
-const NEXT_STAGE: Record<string, string> = { Due: "Asked customer", "Asked customer": "Customer approved" };
+const NEXT_STAGE: Record<string, string> = { Due: "Asked Customer", "Asked Customer": "Customer approved" };
 
 export default function Renewals() {
   const { can } = useSession();

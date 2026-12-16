@@ -216,7 +216,7 @@ def renewals(actor: Actor = Depends(READ), db: Session = Depends(get_db)) -> dic
     th = thresholds(db)
     stmt = select(Placement).where(Placement.status.in_(("On Site", "Outgoing")),
                                    or_(Placement.renewal_stage.is_not(None), Placement.needs_review.is_(True)))
-    cols: dict[str, list] = {k: [] for k in ("Due", "Asked customer", "Customer approved", "Tech signed",
+    cols: dict[str, list] = {k: [] for k in ("Due", "Asked Customer", "Customer approved", "Tech signed",
                                              "Customer declined")}
     for p in db.scalars(stmt.order_by(Placement.end_date)):
         cols.setdefault(p.renewal_stage or "Due", []).append(placement_out(p, actor, th))

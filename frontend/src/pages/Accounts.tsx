@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { del, get, patch, post, put, qs } from "../api";
 import { usDate, US_STATES } from "../format";
 import { useLists, useSession } from "../session";
-import { DaysLeft, Drawer, Empty, ErrorBox, Field, Icon, Loading, StatusPill, useToast } from "../components/ui";
+import { DaysLeft, Drawer, Empty, ErrorBox, Field, Icon, Loading, StatusPill, usePaged, useToast } from "../components/ui";
 
 export default function Accounts() {
   const { id } = useParams();
@@ -14,6 +14,7 @@ export default function Accounts() {
   const [archived, setArchived] = useState(false);
   const [editing, setEditing] = useState<any>(null);
   const list = useQuery({ queryKey: ["accounts", q, archived], queryFn: () => get(`/accounts${qs({ q, include_archived: archived, limit: 200 })}`) });
+  const pg = usePaged<any>(list.data?.items, 12, [12, 24, 48], `${q}|${archived}`);
   return (
     <>
       <div className="pagehead">
@@ -27,7 +28,7 @@ export default function Accounts() {
       <ErrorBox error={list.error} />
       {list.isLoading ? <Loading /> : (
         <div className="grid g3">
-          {list.data.items.map((a: any) => {
+          {pg.rows.map((a: any) => {
             const pct = a.target_headcount ? Math.min(100, Math.round((100 * a.on_site) / a.target_headcount)) : 0;
             return (
               <div key={a.id} className="card tcard" onClick={() => nav(`/accounts/${a.id}`)}>
@@ -42,6 +43,7 @@ export default function Accounts() {
           {list.data.items.length === 0 && <Empty>No accounts found.</Empty>}
         </div>
       )}
+      {!list.isLoading && list.data?.items.length > 0 && <div className="card" style={{ marginTop: 16 }}>{pg.pager}</div>}
       {id && <AccountDrawer id={Number(id)} onClose={() => nav("/accounts")} onEdit={setEditing} />}
       {editing && <AccountForm acc={editing} onClose={() => setEditing(null)} />}
     </>
@@ -53,6 +55,8 @@ function AccountDrawer({ id, onClose, onEdit }: { id: number; onClose: () => voi
   const nav = useNavigate();
   const a = useQuery({ queryKey: ["account", id], queryFn: () => get(`/accounts/${id}`) });
   const [contact, setContact] = useState<any>(null);
+  const staff = usePaged<any>(a.data?.placements);
+  const contacts = usePaged<any>(a.data?.contacts);
   if (a.isLoading) return <Drawer title="Account" onClose={onClose}><Loading /></Drawer>;
   if (a.error) return <Drawer title="Account" onClose={onClose}><ErrorBox error={a.error} /></Drawer>;
   const x = a.data;
@@ -67,11 +71,12 @@ function AccountDrawer({ id, onClose, onEdit }: { id: number; onClose: () => voi
       <div className="section-title">Staff</div>
       <div className="card tablewrap">
         <table className="stack-t"><thead><tr><th>Technician</th><th>Shift</th><th>Ends</th><th>Left</th><th>Status</th></tr></thead>
-          <tbody>{x.placements.map((p: any) => (
+          <tbody>{staff.rows.map((p: any) => (
             <tr key={p.id} onClick={() => nav(`/placements/${p.id}`)}><td>{p.technician.name}</td><td>{p.shift?.label ?? "—"}</td><td>{usDate(p.end_date)}</td><td><DaysLeft days={p.days_left} severity={p.severity} /></td><td><StatusPill s={p.status} /></td></tr>
           ))}</tbody>
         </table>
         {x.placements.length === 0 && <Empty>No one placed here right now.</Empty>}
+        {staff.pager}
       </div>
       {x.requisitions.length > 0 && (<>
         <div className="section-title">Open requisitions</div>
@@ -81,13 +86,14 @@ function AccountDrawer({ id, onClose, onEdit }: { id: number; onClose: () => voi
       </>)}
       <div className="section-title row between"><span>Contacts</span>{can("ops.write") && <button className="btn sm" onClick={() => setContact({})}>Add contact</button>}</div>
       <div className="list card">
-        {x.contacts.map((c: any) => (
+        {contacts.rows.map((c: any) => (
           <div className="item" key={c.id} onClick={() => can("ops.write") && setContact(c)}>
             <div className="grow">{c.name} {c.is_primary && <span className="pill p-info">Primary</span>}<div className="muted small">{c.title ?? ""} {c.email && `· ${c.email}`} {c.phone && `· ${c.phone}`}</div></div>
             {c.receives_renewals && <span className="pill">Renewal emails</span>}
           </div>
         ))}
         {x.contacts.length === 0 && <Empty>No contacts yet.</Empty>}
+        {contacts.pager}
       </div>
       {x.notes && <><div className="section-title">Notes</div><div className="bubble small">{x.notes}</div></>}
       {contact && <ContactForm accountId={x.id} c={contact} onClose={() => { setContact(null); void a.refetch(); }} />}

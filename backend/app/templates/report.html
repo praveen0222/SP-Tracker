@@ -1,35 +1,36 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{{ app_name }} report</title></head>
-<body style="margin:0;background:#f4f6f9;font-family:Segoe UI,Arial,sans-serif;color:#16202c">
+<body style="margin:0;background:#f4f5f5;font-family:Arial,Helvetica,sans-serif;color:#000000">
 {% macro table(headers, rows, keys) -%}
 <table role="presentation" width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-size:13px;margin-top:8px">
-  <tr>{% for h in headers %}<th align="left" style="background:#f4f6f9;color:#5d6877;font-weight:600;border-bottom:1px solid #e2e7ee">{{ h }}</th>{% endfor %}</tr>
-  {% for r in rows %}<tr>{% for k in keys %}<td style="border-bottom:1px solid #e2e7ee">{% if loop.first %}<b>{{ r[k] }}</b>{% else %}{{ r[k] }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+  <tr>{% for h in headers %}<th align="left" style="background:#f4f5f5;color:#5a635f;font-weight:600;border-bottom:1px solid #d6d7d7">{{ h }}</th>{% endfor %}</tr>
+  {% for r in rows %}<tr>{% for k in keys %}<td style="border-bottom:1px solid #d6d7d7">{% if loop.first %}<b>{{ r[k] }}</b>{% else %}{{ r[k] }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
 </table>
 {%- endmacro %}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f9"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden">
-  <tr><td style="background:#016ac9;color:#ffffff;padding:22px 24px">
-    <div style="font-size:13px;opacity:.85">{{ app_name }} · {{ today }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f5"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden">
+  <tr><td style="background:#6390c6;height:6px;font-size:0;line-height:0">&nbsp;</td></tr>
+  <tr><td style="padding:22px 24px;border-bottom:1px solid #d6d7d7">
+    <div style="font-size:13px;color:#5a635f">{{ app_name }} · {{ today }}</div>
     <div style="font-size:22px;font-weight:700;margin-top:4px">{% if audience %}Your staffing report{% else %}Staffing report{% endif %}</div>
-    {% if audience %}<div style="font-size:13px;margin-top:4px;opacity:.9">Only the items assigned to {{ audience }}.</div>{% endif %}
+    {% if audience %}<div style="font-size:13px;margin-top:4px;color:#5a635f">Only the items assigned to {{ audience }}.</div>{% endif %}
     <div style="font-size:14px;margin-top:6px">{{ headline.expiring }} contracts in the renewal window · {{ headline.past_end }} past end date · {{ headline.onboarding }} hires onboarding · {{ headline.credentials }} credentials expiring</div>
   </td></tr>
   {% if expiring is defined %}
-  {% for lvl, label, color in [("critical", "Critical · within " ~ thresholds.critical ~ " days", "#c42b2b"), ("urgent", "Urgent · within " ~ thresholds.urgent ~ " days", "#a85a00"), ("warning", "Heads up · within " ~ thresholds.warning ~ " days", "#016ac9")] %}
+  {% for lvl, label, color in [("critical", "Critical · within " ~ thresholds.critical ~ " days", "#000000"), ("urgent", "Urgent · within " ~ thresholds.urgent ~ " days", "#e69f00"), ("warning", "Heads up · within " ~ thresholds.warning ~ " days", "#6390c6")] %}
   {% if expiring[lvl] %}
   <tr><td style="padding:18px 24px 0">
-    <div style="font-size:16px;font-weight:700;color:{{ color }}">{{ label }} ({{ expiring[lvl]|length }})</div>
+    <div style="font-size:16px;font-weight:700;border-left:4px solid {{ color }};padding-left:8px">{{ label }} ({{ expiring[lvl]|length }})</div>
     {{ table(["Technician", "Account", "Ends", "Days left", "Renewal", "Director"], expiring[lvl], ["tech", "account", "end", "days", "stage", "director"]) }}
   </td></tr>
   {% endif %}{% endfor %}{% endif %}
   {% if past_end %}
-  <tr><td style="padding:18px 24px 0"><div style="font-size:16px;font-weight:700;color:#a85a00">Past end date: confirm extension or completion ({{ past_end|length }})</div>
+  <tr><td style="padding:18px 24px 0"><div style="font-size:16px;font-weight:700;border-left:4px solid #e69f00;padding-left:8px">Past end date: confirm extension or completion ({{ past_end|length }})</div>
     {{ table(["Technician", "Account", "Ended", "Director"], past_end, ["tech", "account", "end", "director"]) }}
   </td></tr>{% endif %}
   {% if renewals %}
   <tr><td style="padding:18px 24px 0"><div style="font-size:16px;font-weight:700">Renewal pipeline</div>
-    <div style="font-size:13px;margin-top:6px">{% for k, v in renewals.items() %}<span style="display:inline-block;background:#e6f0fa;color:#016ac9;border-radius:999px;padding:3px 10px;margin:2px">{{ k }}: <b>{{ v }}</b></span>{% endfor %}</div></td></tr>{% endif %}
+    <div style="font-size:13px;margin-top:6px">{% for k, v in renewals.items() %}<span style="display:inline-block;background:#e8eff8;color:#000000;border:1px solid #6390c6;border-radius:999px;padding:3px 10px;margin:2px">{{ k }}: <b>{{ v }}</b></span>{% endfor %}</div></td></tr>{% endif %}
   {% if onboarding %}
   <tr><td style="padding:18px 24px 0"><div style="font-size:16px;font-weight:700">Onboarding in progress ({{ onboarding|length }})</div>
     {{ table(["Technician", "Facility", "Start", "Background", "Medical", "Competency"], onboarding, ["tech", "account", "start", "bg", "med", "comp"]) }}
@@ -43,8 +44,8 @@
     {{ table(["Account", "Type", "Shift", "Requested start"], requisitions, ["account", "type", "shift", "start"]) }}
   </td></tr>{% endif %}
   <tr><td style="padding:22px 24px">
-    <a href="{{ base_url }}/renewals" style="display:inline-block;background:#016ac9;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">Open the tracker</a>
-    <p style="font-size:12px;color:#5d6877;margin-top:16px">You receive this because you are on the notifier list in {{ app_name }}. Admins can change recipients and the schedule in Admin → Notifier.</p>
+    <a href="{{ base_url }}/renewals" style="display:inline-block;background:#0072b2;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:700">Open the tracker</a>
+    <p style="font-size:12px;color:#5a635f;margin-top:16px">You receive this because you are on the notifier list in {{ app_name }}. Admins can change recipients and the schedule in Admin → Notifier.</p>
   </td></tr>
 </table></td></tr></table>
 </body></html>

@@ -122,7 +122,7 @@ def seed_sample(db: Session) -> None:
 
     # Move a few renewals along the board
     for p, stage in zip(db.scalars(select(Placement).where(Placement.renewal_stage == "Due").order_by(Placement.end_date)),
-                        ["Asked customer", "Customer approved", "Asked customer"], strict=False):
+                        ["Asked Customer", "Customer approved", "Asked Customer"], strict=False):
         ops.set_renewal_stage(db, SYSTEM, p.id, s.RenewalChange(stage=stage))
 
     # Open requisitions, leads and onboarding

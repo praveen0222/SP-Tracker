@@ -2,13 +2,14 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { get, qs } from "../api";
 import { addDaysIso, todayIso, usDate } from "../format";
-import { ErrorBox, Field, Loading } from "../components/ui";
+import { ErrorBox, Field, Loading, usePaged } from "../components/ui";
 
 export default function Reports() {
   const [start, setStart] = useState(addDaysIso(-30));
   const [end, setEnd] = useState(todayIso());
   const biz = useQuery({ queryKey: ["report-business"], queryFn: () => get("/reports/business") });
   const act = useQuery({ queryKey: ["report-activity", start, end], queryFn: () => get(`/reports/activity${qs({ start, end })}`) });
+  const team = usePaged<any>(act.data?.by_user, 10, undefined, `${start}|${end}`);
   const maxDir = Math.max(1, ...(biz.data?.by_director ?? []).map((d: any) => d.on_site));
   return (
     <>
@@ -38,8 +39,9 @@ export default function Reports() {
                 <div className="card kpi"><div className="l">Requisitions opened</div><div className="v">{act.data.requisitions_created}</div></div>
               </div>
               <table><thead><tr><th>Team member</th><th>Changes</th></tr></thead>
-                <tbody>{act.data.by_user.map((u: any) => <tr key={u.user} style={{ cursor: "default" }}><td>{u.user}</td><td>{u.count}</td></tr>)}</tbody>
+                <tbody>{team.rows.map((u: any) => <tr key={u.user} style={{ cursor: "default" }}><td>{u.user}</td><td>{u.count}</td></tr>)}</tbody>
               </table>
+              {team.pager}
             </>
           )}
         </div>

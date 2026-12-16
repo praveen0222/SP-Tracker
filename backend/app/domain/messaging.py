@@ -86,6 +86,6 @@ def send_renewal_request(db: Session, actor: Actor, pid: int, data: NudgeRequest
     audit(db, actor, "placement", p.id, "renewal_requested", f"Renewal request e-mailed for {p.technician.full_name}")
     db.commit()
     if p.renewal_stage in (None, "Due"):
-        set_renewal_stage(db, actor, p.id, RenewalChange(stage="Asked customer"))
+        set_renewal_stage(db, actor, p.id, RenewalChange(stage="Asked Customer"))
     _dispatch(n.id)
     return {"notification_id": n.id, "to": to, "subject": subject, "email_enabled": get_settings().email_enabled}

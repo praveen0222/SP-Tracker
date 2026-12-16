@@ -269,7 +269,7 @@ def set_renewal_stage(db: Session, actor: Actor, pid: int, data: s.RenewalChange
         audit(db, actor, "placement", p.id, "extended",
               f"Extended {p.technician.full_name} at {p.account.name}: {us_date(old_end)} → {us_date(p.end_date)}")
     elif data.stage == "Customer declined":
-        _history(db, p, actor, to_status="Outgoing", to_stage="Customer declined", reason="customer declined renewal")
+        _history(db, p, actor, to_status="Outgoing", to_stage="Customer declined", reason="Customer declined renewal")
         p.status, p.renewal_stage = "Outgoing", "Customer declined"
         audit(db, actor, "placement", p.id, "renewal_declined",
               f"Customer declined renewal for {p.technician.full_name} at {p.account.name}")

@@ -5,28 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SP Traveler Tracker · working demo</title>
 <meta name="claude:search" content="A working, clickable demo of a staffing operations app for placing sterile processing technicians at hospitals. Screens cover a home dashboard, technicians, placements, a renewals board, accounts, requisitions, a recruitment pipeline, onboarding, days off, reports and admin. Forms, filters, drag-and-drop boards and a rule-based assistant change the sample data, which is kept in the browser. It has light and dark themes, demo roles, and optional build notes marking where AI and background jobs are used.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --brand:#016ac9;--brand-2:#0157a6;--brand-soft:#e6f0fa;--on-brand:#fff;
-  --bg:#f4f6f9;--surface:#fff;--surface-2:#f8fafc;--line:#e2e7ee;--ink:#16202c;--muted:#5d6877;
-  --ok:#11804f;--ok-soft:#e3f4ec;--warn:#a85a00;--warn-soft:#fdf0dc;--bad:#c42b2b;--bad-soft:#fbe7e7;
-  --info:#016ac9;--info-soft:#e6f0fa;--ai:#6d4fd1;--ai-soft:#efebfc;--job:#a85a00;--job-soft:#fdf0dc;
-  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
-  color-scheme:light;
-}
-[data-theme=dark]{
-  --brand:#3d8fe0;--brand-2:#62a6ea;--brand-soft:#0f2a45;--on-brand:#fff;
-  --bg:#0c1118;--surface:#141b24;--surface-2:#19212c;--line:#263140;--ink:#e6ecf3;--muted:#93a1b2;
-  --ok:#3fbf87;--ok-soft:#12301f;--warn:#f0a845;--warn-soft:#33240c;--bad:#f2716b;--bad-soft:#3a1616;
-  --info:#62a6ea;--info-soft:#0f2a45;--ai:#a993f5;--ai-soft:#251d44;--job:#f0a845;--job-soft:#33240c;
-  --shadow:0 1px 2px rgba(0,0,0,.4);
-  color-scheme:dark;
-}
+/* Tokens: see the STERIS design system block at the end of this sheet. */
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,Helvetica,"Open Sans",sans-serif;overflow-x:clip}
 a{color:var(--brand);text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 h1{font-size:24px;line-height:1.2;margin:0}
@@ -133,7 +116,7 @@ tbody tr:hover td{background:var(--surface-2)}
 .banner.ai{background:var(--ai-soft)}
 .banner.warn{background:var(--warn-soft)}
 .banner.ok{background:var(--ok-soft)}
-.hero{background:linear-gradient(120deg,var(--brand),#0b84e8);color:#fff;border-radius:16px;padding:22px 24px;margin-bottom:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.hero{background:var(--brand-soft);color:#fff;border-radius:16px;padding:22px 24px;margin-bottom:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
 [data-theme=dark] .hero{background:linear-gradient(120deg,#0a4f93,#0d63b3)}
 .hero h1{font-size:26px}
 .hero .big{display:flex;gap:28px;flex-wrap:wrap}
@@ -181,8 +164,8 @@ body.notes .note{display:inline-block}
 .legend{display:none;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:13px}
 body.notes .legend{display:flex}
 /* login (matches the built app) */
-.login{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);--lg-a:#016ac9;--lg-b:#013f7a;--lg-card:rgba(255,255,255,.96);--lg-line:rgba(255,255,255,.55);--lg-bar:#d5e6f7;--lg-bar-soft:#edf4fb;--lg-ink:#0b4f96}
-[data-theme=dark] .login{--lg-a:#0b3a6b;--lg-b:#061a30;--lg-card:#16202c;--lg-line:rgba(98,166,234,.55);--lg-bar:#2a3a4d;--lg-bar-soft:#1f2b39;--lg-ink:#9cc8f3}
+.login{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);--lg-a:#0072B2;--lg-b:#0072B2;--lg-card:rgba(255,255,255,.96);--lg-line:rgba(255,255,255,.55);--lg-bar:#d5e6f7;--lg-bar-soft:#edf4fb;--lg-ink:#0b4f96}
+[data-theme=dark] .login{--lg-a:#0b3a6b;--lg-b:#061a30;--lg-card:#000000;--lg-line:rgba(98,166,234,.55);--lg-bar:#2a3a4d;--lg-bar-soft:#1f2b39;--lg-ink:#9cc8f3}
 .login .art{position:relative;overflow:hidden;background:radial-gradient(1200px 600px at -10% -20%,rgba(255,255,255,.18),transparent 60%),linear-gradient(150deg,var(--lg-a),var(--lg-b));color:#fff;padding:40px 48px;display:flex;flex-direction:column;gap:24px}
 .login .art::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000,transparent 85%);pointer-events:none}
 .art-logo{height:28px;width:auto;align-self:flex-start;position:relative;z-index:1}
@@ -217,19 +200,19 @@ body.notes .legend{display:flex}
 .lg-halo{fill:rgba(255,255,255,.07);transform-box:fill-box;transform-origin:center;animation:lg-breathe 6s ease-in-out infinite}
 .lg-link{fill:none;stroke:var(--lg-line);stroke-width:2;stroke-dasharray:6 7;animation:lg-dash 1.6s linear infinite}
 .lg-pulse{fill:#fff}.lg-pulse-glow{fill:#9fe3ff;opacity:.8}
-.lg-avatar{fill:#016ac9}.lg-avatar-ink{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}circle.lg-avatar-ink{fill:#fff;stroke:none}
+.lg-avatar{fill:#6390C6}.lg-avatar-ink{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}circle.lg-avatar-ink{fill:#fff;stroke:none}
 .lg-bar{fill:var(--lg-bar)}.lg-bar.lg-soft{fill:var(--lg-bar-soft)}
-.lg-pill-ok{fill:#e3f4ec}.lg-dot-ok{fill:#11804f;animation:lg-blink 2s ease-in-out infinite}
-.lg-pill-text{font:600 11px Inter,system-ui,sans-serif;fill:#11804f}
-.lg-cap{font:600 10px Inter,system-ui,sans-serif;fill:var(--lg-ink);opacity:.75}
+.lg-pill-ok{fill:#DDF2EB}.lg-dot-ok{fill:#009E73;animation:lg-blink 2s ease-in-out infinite}
+.lg-pill-text{font:600 11px Arial,Helvetica,sans-serif;fill:#009E73}
+.lg-cap{font:600 10px Arial,Helvetica,sans-serif;fill:var(--lg-ink);opacity:.75}
 .lg-building{fill:#e6f0fa}[data-theme=dark] .lg-building{fill:#0f2a45}
-.lg-cross{stroke:#c42b2b;stroke-width:4;stroke-linecap:round}.lg-window{fill:#016ac9;opacity:.5}
+.lg-cross{stroke:#0072B2;stroke-width:4;stroke-linecap:round}.lg-window{fill:#6390C6;opacity:.5}
 .lg-ring-bg{fill:none;stroke:var(--lg-bar-soft);stroke-width:7}
 .lg-ring{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:188.5;stroke-dashoffset:188.5;animation:lg-ring 5s ease-in-out infinite}
-.lg-ring-num{font:700 18px Inter,system-ui,sans-serif;fill:var(--lg-ink)}
+.lg-ring-num{font:700 18px Arial,Helvetica,sans-serif;fill:var(--lg-ink)}
 .lg-check-bg{fill:var(--lg-bar-soft);transform-box:fill-box;transform-origin:center;animation:lg-check-bg 6s ease-in-out infinite}
 .lg-check{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;animation:lg-check 6s ease-in-out infinite}
-.lg-fill{fill:#3fbf87;opacity:.85;transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:lg-fill 6s ease-in-out infinite}
+.lg-fill{fill:#009E73;opacity:.85;transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:lg-fill 6s ease-in-out infinite}
 .lg-c1{animation-delay:.6s}.lg-c2{animation-delay:1.2s}
 .lg-float{animation:lg-float 7s ease-in-out infinite}.lg-d1{animation-delay:-2.3s}.lg-d2{animation-delay:-4.6s}
 .lg-spark{fill:#fff;opacity:0;transform-box:fill-box;transform-origin:center;animation:lg-spark 4s ease-in-out infinite}
@@ -242,9 +225,9 @@ body.notes .legend{display:flex}
 @keyframes lg-ring{0%{stroke-dashoffset:188.5}45%,70%{stroke-dashoffset:52}100%{stroke-dashoffset:188.5}}
 @keyframes lg-fill{0%,8%{transform:scaleX(0)}40%,85%{transform:scaleX(1)}100%{transform:scaleX(0)}}
 @keyframes lg-check{0%,30%{stroke-dashoffset:16}42%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:16}}
-@keyframes lg-check-bg{0%,30%{fill:var(--lg-bar-soft);transform:scale(1)}38%{fill:#11804f;transform:scale(1.18)}44%,85%{fill:#11804f;transform:scale(1)}100%{fill:var(--lg-bar-soft)}}
+@keyframes lg-check-bg{0%,30%{fill:var(--lg-bar-soft);transform:scale(1)}38%{fill:#009E73;transform:scale(1.18)}44%,85%{fill:#009E73;transform:scale(1)}100%{fill:var(--lg-bar-soft)}}
 @keyframes lg-spark{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:.9;transform:scale(1) rotate(45deg)}}
-@media(prefers-reduced-motion:reduce){.login *,.login *::before,.login *::after{animation:none!important}.lg-ring{stroke-dashoffset:52}.lg-fill{transform:none}.lg-check{stroke-dashoffset:0}.lg-check-bg{fill:#11804f}.hero-art animateMotion{display:none}}
+@media(prefers-reduced-motion:reduce){.login *,.login *::before,.login *::after{animation:none!important}.lg-ring{stroke-dashoffset:52}.lg-fill{transform:none}.lg-check{stroke-dashoffset:0}.lg-check-bg{fill:#009E73}.hero-art animateMotion{display:none}}
 @media(max-width:900px){.login{grid-template-columns:1fr}.login .art{padding:28px 20px}.login .art h1{font-size:30px}.hero-art{max-width:420px}.goals{display:none}}
 @media(max-width:520px){.hero-art{display:none}}
 /* mobile shell */
@@ -312,14 +295,240 @@ body.notes .legend{display:flex}
 .userbox .grow{flex:1;font-size:13px;line-height:1.3}
 .userbox .grow span{color:var(--muted);font-size:12px}
 .demo-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:0 10px}
-.viewer-pg{position:relative;background:#fff;color:#16202c;margin:0 auto 16px;width:min(calc(620px * var(--z,1)),100%);aspect-ratio:8.5/11;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.2);padding:9% 8%;overflow:hidden;user-select:none;-webkit-user-select:none}
+.viewer-pg{position:relative;background:#fff;color:#000000;margin:0 auto 16px;width:min(calc(620px * var(--z,1)),100%);aspect-ratio:8.5/11;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.2);padding:9% 8%;overflow:hidden;user-select:none;-webkit-user-select:none}
 .viewer-pg .wm{position:absolute;inset:0;pointer-events:none;opacity:.16}
 .viewer-pg h3{font-size:18px;margin-bottom:10px}
-.viewer-pg .ln{height:9px;border-radius:4px;background:#e3e8ef;margin:10px 0}
+.viewer-pg .ln{height:9px;border-radius:4px;background:#D9DBDB;margin:10px 0}
 .viewer-body{background:var(--surface-2);padding:18px;overflow:auto;flex:1}
 .kpi.sel{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
 mark{background:var(--warn-soft);color:inherit;border-radius:3px;padding:0 2px}
 @media print{body.viewing *{display:none!important}}
+/* ==== STERIS design system (Corporate Style Guide, February 2026) ====
+   Colors: STERIS Blue #6390C6 is the identity color (header rule, navigation, charts, highlights).
+   Secondary: Cool Gray #989A9A, Dark Gray #5A635F, Black, White. Accents, used sparingly for meaning:
+   Blue #0072B2 (buttons and links: white on STERIS Blue is below WCAG AA for small text), Orange #E69F00
+   (attention), Teal-Green #009E73 (done), Purple #7E4E9E (AI). Critical states use Black.
+   Font: Arial, Helvetica, "Open Sans", sans-serif. Type scale 12 / 14 / 16 / 18 / 24 / 28. */
+:root{
+  --steris:#6390C6;--steris-cool:#989A9A;--steris-dark:#5A635F;--accent-blue:#0072B2;--accent-orange:#E69F00;--accent-green:#009E73;--accent-purple:#7E4E9E;
+  --brand:var(--accent-blue);--on-brand:#fff;--brand-soft:#E8EFF8;--brand-2:var(--accent-blue);
+  --bg:#F4F5F5;--surface:#fff;--surface-2:#F7F8F8;--line:#D9DBDB;--line-strong:#989A9A;--ink:#000;--muted:#5A635F;
+  --ok:var(--accent-green);--warn:var(--accent-orange);--bad:#000;--info:var(--steris);--ai:var(--accent-purple);--job:var(--accent-orange);
+  --ok-soft:color-mix(in srgb,var(--ok) 14%,var(--surface));--warn-soft:color-mix(in srgb,var(--warn) 18%,var(--surface));
+  --bad-soft:color-mix(in srgb,var(--warn) 18%,var(--surface));--info-soft:var(--brand-soft);
+  --ai-soft:color-mix(in srgb,var(--ai) 12%,var(--surface));--job-soft:var(--warn-soft);
+  --solid-ink:#000;--on-solid:#fff;
+  --shadow:0 1px 2px rgba(0,0,0,.06);
+  --fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:18px;--fs-xl:24px;--fs-2xl:28px;
+  --r-sm:6px;--r-md:8px;
+  --font:Arial,Helvetica,"Open Sans",sans-serif;
+  color-scheme:light;
+}
+[data-theme=dark]{
+  --brand:var(--steris);--on-brand:#000;--brand-soft:#1F2A37;--brand-2:var(--steris);
+  --bg:#101212;--surface:#191C1C;--surface-2:#202424;--line:#343938;--line-strong:#5A635F;--ink:#fff;--muted:#989A9A;
+  --solid-ink:#fff;--on-solid:#000;--bad:#fff;
+  --shadow:0 1px 2px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+/* base type */
+html,body,#root{height:100%}
+body{font:var(--fs-sm)/1.5 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1{font-size:var(--fs-xl);line-height:1.25;font-weight:700}
+h2{font-size:var(--fs-lg);line-height:1.3;font-weight:700}
+h3{font-size:var(--fs-md);line-height:1.35;font-weight:700}
+.small,.hint,.field .hint{font-size:var(--fs-xs)}
+.muted,.sub{color:var(--muted)}
+a,.linkbtn{color:var(--brand)}
+a:hover,.linkbtn:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+/* locked shell: header and navigation stay put, only the page scrolls */
+.app{height:100vh;height:100dvh;overflow:hidden;grid-template-columns:240px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr)}
+header.top{height:64px;border-top:4px solid var(--steris);gap:12px;padding:0 20px}
+.logo{height:24px}
+.product{margin-left:12px;padding-left:16px;font-size:var(--fs-sm);font-weight:700;color:var(--ink)}
+.search{height:38px;border-radius:var(--r-md);font-size:var(--fs-sm)}
+.search kbd{font:var(--fs-xs) var(--font)}
+.iconbtn{height:38px;min-width:38px;border-radius:var(--r-md)}
+.iconbtn .dot{background:var(--solid-ink);color:var(--on-solid);font-size:var(--fs-xs)}
+.avatar{background:var(--steris);color:#000;font-weight:700}
+nav.side{overflow-y:auto;overscroll-behavior:contain;padding:16px 12px}
+.navgrp{font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+nav.side a{font-size:var(--fs-sm);font-weight:400;border-radius:var(--r-sm);min-height:38px;padding:8px 10px}
+nav.side a.on{background:var(--brand-soft);color:var(--ink);font-weight:700;box-shadow:inset 3px 0 0 var(--steris)}
+nav.side a .count{background:var(--warn-soft);color:var(--ink);font-size:var(--fs-xs);font-weight:700}
+main{overflow-y:auto;overscroll-behavior:contain;padding:28px 32px 72px}
+.pagehead{margin-bottom:20px;align-items:center}
+.pagehead h1{font-size:var(--fs-xl)}
+.pagehead .sub{font-size:var(--fs-sm);margin-top:4px}
+/* buttons and controls: one height, one radius */
+.btn{height:36px;padding:0 14px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:700;border-color:var(--line-strong);background:var(--surface);color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.btn.pri:hover{filter:brightness(.9);background:var(--brand)}
+.btn.sm{height:30px;padding:0 10px;font-size:var(--fs-xs);border-radius:var(--r-sm)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.ai{border-color:var(--ai);color:var(--ink);background:var(--ai-soft)}
+.input,select.input,textarea.input{height:36px;border-radius:var(--r-sm);font-size:var(--fs-sm);border-color:var(--line-strong)}
+textarea.input{height:auto}
+.input:focus{border-color:var(--brand);outline:2px solid color-mix(in srgb,var(--brand) 35%,transparent);outline-offset:0}
+.input.bad{border-color:var(--solid-ink);box-shadow:0 0 0 3px var(--warn-soft)}
+.field{gap:6px}
+.field label{font-size:var(--fs-xs);font-weight:700;color:var(--ink)}
+.chip{height:32px;padding:0 12px;font-size:var(--fs-sm);font-weight:400;border-color:var(--line-strong);color:var(--ink)}
+.chip b{font-weight:700;color:var(--muted)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:700}
+.chip.on b{color:var(--on-brand)}
+.seg{border-color:var(--line-strong);border-radius:var(--r-sm)}
+.seg button{font-size:var(--fs-sm);font-weight:400}
+.seg button.on{background:var(--brand);color:var(--on-brand);font-weight:700}
+.toggle-days button{border-radius:var(--r-sm);font-size:var(--fs-xs);font-weight:700;height:36px;width:42px}
+.toggle-days button.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.checkbox{font-size:var(--fs-sm)}
+.toolbar{gap:10px;margin-bottom:16px}
+/* cards: one radius, one padding, one shadow */
+.card{border-radius:var(--r-md);box-shadow:var(--shadow);border-color:var(--line)}
+.pad{padding:20px}
+.grid{gap:16px}
+.kpi{padding:16px 20px;border-top:3px solid var(--steris)}
+.kpi .l{font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.kpi .v{font-size:var(--fs-2xl);font-weight:700;line-height:1.15;margin-top:6px}
+.kpi .t{font-size:var(--fs-xs)}
+.kpi:hover{border-color:var(--line-strong);border-top-color:var(--steris)}
+.tcard{padding:20px}
+.tcard:hover{border-color:var(--steris)}
+.sec-h{padding:16px 20px}
+.sec-h h2,.sec-h h3{font-size:var(--fs-md)}
+.list .item{padding:12px 20px;font-size:var(--fs-sm)}
+.list .item .small{font-size:var(--fs-xs)}
+.section-title{font-size:var(--fs-xs);letter-spacing:.06em;margin:20px 0 8px}
+.kv{font-size:var(--fs-sm)}
+.empty{font-size:var(--fs-sm)}
+.empty h3{font-size:var(--fs-md);color:var(--ink);margin-bottom:4px}
+.bubble{border-radius:var(--r-md);font-size:var(--fs-sm)}
+.up{color:var(--ink)}.down{color:var(--ink)}
+/* status pills: text stays black or white for contrast; the dot carries the accent color */
+.pill{font-size:var(--fs-xs);font-weight:700;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.pill.p-ok,.pill.p-warn,.pill.p-info,.pill.p-ai{color:var(--ink)}
+.pill.p-ok::before,.pill.p-warn::before,.pill.p-info::before,.pill.p-ai::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+.p-ok{--c:var(--ok);background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.p-warn{--c:var(--warn);background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 55%,transparent)}
+.p-info{--c:var(--steris);background:var(--brand-soft);border-color:color-mix(in srgb,var(--steris) 55%,transparent)}
+.p-ai{--c:var(--ai);background:var(--ai-soft);border-color:color-mix(in srgb,var(--ai) 45%,transparent)}
+.pill.p-bad{background:var(--solid-ink);color:var(--on-solid);border-color:var(--solid-ink)}
+.pill,.chip,.btn,.doc-kind{flex:none}
+.tcard .row.between{align-items:flex-start;gap:10px}
+/* banners: tinted, with a 4px rule in the meaning color */
+.banner{border-radius:var(--r-md);border-left:4px solid var(--steris);background:var(--brand-soft);color:var(--ink);font-size:var(--fs-sm)}
+.banner.ok{border-left-color:var(--ok);background:var(--ok-soft)}
+.banner.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.banner.bad{border-left-color:var(--solid-ink);background:var(--warn-soft);color:var(--ink)}
+.banner.ai{border-left-color:var(--ai);background:var(--ai-soft)}
+.banner.info{border-left-color:var(--steris);background:var(--brand-soft)}
+.err{color:var(--ink);font-weight:700}
+/* tables */
+table{font-size:var(--fs-sm)}
+th{font-size:var(--fs-xs);font-weight:700;color:var(--muted);background:var(--surface-2);padding:10px 14px;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--brand-soft)}
+.days i{font-size:11px;border-radius:4px}
+.days i.on{background:var(--steris);color:#000;border-color:var(--steris)}
+/* pagination */
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);font-size:var(--fs-xs);color:var(--muted);background:var(--surface)}
+.pager .pg-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pager select.input{height:30px;width:auto;min-width:0;padding:0 8px;font-size:var(--fs-xs)}
+.pager .pg-n{min-width:30px;height:30px;padding:0 8px;justify-content:center}
+.pager .pg-n.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.pager .pg-gap{padding:0 2px}
+.card>.pager:first-child{border-top:0}
+.btn[disabled],.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+/* tabs */
+.tabs{gap:0;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.tabs a{font-size:var(--fs-sm);font-weight:400;color:var(--muted);padding:10px 16px;border-bottom:3px solid transparent}
+.tabs a:hover{color:var(--ink);text-decoration:none}
+.tabs a.on{color:var(--ink);font-weight:700;border-bottom-color:var(--steris)}
+/* boards */
+.col{border-radius:var(--r-md);border-top:3px solid var(--steris)}
+.col h3{font-size:var(--fs-sm)}
+.kcard{border-radius:var(--r-sm);padding:12px;font-size:var(--fs-sm)}
+.kcard .nm{font-size:var(--fs-sm);font-weight:700}
+.kcard .small{font-size:var(--fs-xs)}
+.steps span{font-size:var(--fs-xs);border-radius:999px}
+.steps span.done{background:var(--ok-soft);color:var(--ink);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.steps span.cur{background:var(--brand);color:var(--on-brand)}
+/* home summary: STERIS Blue band instead of a gradient */
+.hero{background:var(--brand-soft);color:var(--ink);border-radius:var(--r-md);border-left:6px solid var(--steris);padding:22px 24px}
+[data-theme=dark] .hero{background:var(--brand-soft)}
+.hero h1{font-size:var(--fs-xl)}
+.hero p{opacity:1!important;color:var(--ink);font-size:var(--fs-md)}
+.hero .big div{font-size:var(--fs-xs);opacity:1;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.hero .big b{font-size:var(--fs-2xl);color:var(--ink)}
+/* charts and progress */
+.chart .b{font-size:var(--fs-xs)}
+.chart .b span{background:var(--steris);border-radius:4px 4px 0 0}
+.bar{background:var(--surface-2);border-color:var(--line)}
+.bar>span{background:var(--steris)}
+/* overlays */
+.scrim{background:rgba(0,0,0,.45)}
+.drawer{border-left:1px solid var(--line)}
+.drawer .dh{border-top:4px solid var(--steris);padding:16px 20px}
+.drawer .dh h2{font-size:var(--fs-lg)}
+.drawer .db{padding:20px}
+.modal{border-radius:var(--r-md)}
+.toast{background:var(--solid-ink);color:var(--on-solid);border-radius:var(--r-md);font-size:var(--fs-sm)}
+/* assistant */
+.fab{background:var(--accent-purple);color:#fff;height:48px;font-size:var(--fs-sm);font-weight:700}
+.chat .me{background:var(--brand);color:var(--on-brand);font-size:var(--fs-sm)}
+.chat .bubble{font-size:var(--fs-sm)}
+.chat .bot .bubble.blocked{background:var(--warn-soft);border-left:4px solid var(--solid-ink)}
+.action-card{border-radius:var(--r-md);border-color:var(--ai);background:var(--ai-soft)}
+.suggest button{font-size:var(--fs-xs);color:var(--ink);border-color:var(--line-strong)}
+.suggest button:hover{border-color:var(--brand);color:var(--brand)}
+/* document kinds use palette colors */
+.doc-kind{font-size:11px;border-radius:4px}
+.doc-kind.k-PDF{color:var(--ink)}.doc-kind.k-Word{color:var(--brand)}.doc-kind.k-Excel{color:var(--ink);border-color:var(--ok)}
+[data-theme=dark] .doc-kind.k-PDF{color:var(--ink)}[data-theme=dark] .doc-kind.k-Word{color:var(--steris)}[data-theme=dark] .doc-kind.k-Excel{color:var(--ink)}
+/* sign-in: accent Blue panel, all-white logo, STERIS Blue illustration */
+.login{--lg-a:#0072B2;--lg-b:#0072B2;--lg-card:#fff;--lg-line:rgba(255,255,255,.6);--lg-bar:#D3E0F0;--lg-bar-soft:#E8EFF8;--lg-ink:#000}
+[data-theme=dark] .login{--lg-a:#0A2233;--lg-b:#0A2233;--lg-card:#191C1C;--lg-line:rgba(99,144,198,.6);--lg-bar:#343938;--lg-bar-soft:#202424;--lg-ink:#fff}
+.login .art{background:radial-gradient(900px 520px at -10% -20%,rgba(99,144,198,.55),transparent 60%),var(--lg-a)}
+.login .art h1{font-size:36px}
+.login .art-main>p{font-size:var(--fs-md);opacity:1}
+.art-kicker{font-size:var(--fs-xs);opacity:1}
+.goals b{font-size:var(--fs-sm)}.goals span{font-size:var(--fs-sm);opacity:.95}
+.goal-ic{border-radius:var(--r-sm)}
+.art-foot{font-size:var(--fs-xs);opacity:.9}
+.welcome{font-size:var(--fs-2xl)}
+.lg-avatar,.lg-window{fill:#6390C6}.lg-window{opacity:.6}
+.lg-cross{stroke:#0072B2}
+.lg-pulse-glow{fill:#fff;opacity:.5}
+.lg-pill-ok{fill:#DDF2EB}.lg-dot-ok{fill:#009E73}
+.lg-pill-text{font:700 11px Arial,Helvetica,sans-serif;fill:#000}
+.lg-cap{font:700 10px Arial,Helvetica,sans-serif}
+.lg-ring-num{font:700 18px Arial,Helvetica,sans-serif}
+.lg-building{fill:#E8EFF8}[data-theme=dark] .lg-building{fill:#1F2A37}
+.lg-fill{fill:#009E73}
+@keyframes lg-check-bg{0%,30%{fill:var(--lg-bar-soft);transform:scale(1)}38%{fill:#009E73;transform:scale(1.18)}44%,85%{fill:#009E73;transform:scale(1)}100%{fill:var(--lg-bar-soft)}}
+.ms-btn{border-radius:var(--r-sm);font-size:var(--fs-sm)}
+.ms-btn:hover{border-color:var(--brand);background:var(--brand-soft)}
+.secure-note svg{color:var(--ok)}
+/* small screens */
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  nav.side{top:64px}
+  main{padding:20px 16px 72px}
+  .input,select.input,textarea.input{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+/* ==== wireframe-only additions (demo notes, demo bar, user box) ==== */
+.note{font-size:var(--fs-xs);color:var(--ink)!important;border-style:dashed}
+.note.ai{border-color:var(--ai)}.note.job{border-color:var(--warn)}.note.api{border-color:var(--ok)}
+.legend{font-size:var(--fs-xs)}
+.notes-toggle,.demo-bar{font-size:var(--fs-xs)}
+.userbox .grow{font-size:var(--fs-sm)}.userbox .grow span{font-size:var(--fs-xs)}
+.viewer-pg h3{font-size:var(--fs-lg)}
 </style>
 </head>
 <body>
@@ -346,6 +555,16 @@ if(localStorage.getItem('spt-notes')==='1')document.body.classList.add('notes');
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const J=v=>esc(JSON.stringify(v)); // a value safe to put inside onclick="…"
+// pagination: every list keeps its own page and page size; the page resets when the list changes (filter, search)
+const PG={};
+function pgRows(key,list,size=10,sizes=[10,25,50]){const st=PG[key]||(PG[key]={p:1,n:size,sig:null,sizes});const f=list[0];const sig=list.length+'|'+(f==null?'':Array.isArray(f)?String(f[1]??f[0]):(f.id??''));if(st.sig!==null&&st.sig!==sig)st.p=1;st.sig=sig;st.total=list.length;st.pages=Math.max(1,Math.ceil(list.length/st.n));if(st.p>st.pages)st.p=st.pages;const a=(st.p-1)*st.n;return list.slice(a,a+st.n)}
+function pgBar(key,note=''){const st=PG[key];if(!st||!st.total)return '';const {p,n,total,pages,sizes}=st;const a=(p-1)*n+1,b=Math.min(p*n,total);
+  const nums=[];const lo=Math.max(1,Math.min(p-2,pages-4)),hi=Math.min(pages,lo+4);
+  if(lo>1){nums.push(1);if(lo>2)nums.push(0)}for(let i=lo;i<=hi;i++)nums.push(i);if(hi<pages){if(hi<pages-1)nums.push(0);nums.push(pages)}
+  const k=J(key);
+  return `<div class="pager" data-pager="${key}"><span>Showing <b>${a}–${b}</b> of <b>${total}</b> ${note}</span><div class="pg-ctl"><label class="row" style="gap:6px">Rows per page <select class="input" aria-label="Rows per page" onchange="pgSize(${k},+this.value)">${sizes.map(s=>`<option ${s===n?'selected':''}>${s}</option>`).join('')}</select></label>${pages>1?`<button class="btn sm" ${p===1?'disabled':''} onclick="pgGo(${k},${p-1})">Previous</button>${nums.map(x=>x?`<button class="btn sm pg-n ${x===p?'on':''}" ${x===p?'aria-current="page"':''} aria-label="Page ${x}" onclick="pgGo(${k},${x})">${x}</button>`:'<span class="pg-gap">…</span>').join('')}<button class="btn sm" ${p===pages?'disabled':''} onclick="pgGo(${k},${p+1})">Next</button>`:''}</div></div>`}
+window.pgGo=(k,p)=>{PG[k].p=p;render();document.querySelector('main')?.scrollTo(0,0)};
+window.pgSize=(k,n)=>{PG[k].n=n;PG[k].p=1;render()};
 const TODAY=new Date();TODAY.setHours(0,0,0,0);
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const T=iso(TODAY);
@@ -392,7 +611,7 @@ function seedData(){
   // two unplaced technicians near Charlotte, and a few credentials expiring soon, so the demo questions have answers
   Object.assign(techs[36],{city:'Charlotte',st:'NC'});Object.assign(techs[34],{city:'Concord',st:'NC'});
   [[1,'CRCST certification',38],[4,'Medical',22],[9,'STERIS competency',55]].forEach(([id,c,n])=>{const t=techs[id-1];t.creds[c]={status:'Complete',done:plus(addDays(n),-360),exp:addDays(n)}});
-  const RST=['Due','Asked customer','Customer approved','Tech signed'];
+  const RST=['Due','Asked Customer','Customer approved','Tech signed'];
   const placements=[];let pid=100;
   const hist=(text,who,date)=>({t:D(date).getTime()+9*3600e3,text,who});
   techs.filter(t=>t.status==='Active').slice(0,30).forEach((t,i)=>{
@@ -435,7 +654,7 @@ function seedData(){
   const m=60e3;
   const audit=[
    [12*m,'Keisha Grant','web','lead.stage','Ravi Shah: Screened → Offer sent','lead:6'],
-   [55*m,'Andre Price','web','renewal.stage',techs[2].name+': Asked customer → Customer approved','pl:102'],
+   [55*m,'Andre Price','web','renewal.stage',techs[2].name+': Asked Customer → Customer approved','pl:102'],
    [3*60*m,'System','system','notification.sent','Sent 2 onboarding reminders',''],
    [9*60*m,'System','system','placement.status','Marked 2 placements Past end – review',''],
    [26*60*m,'Naomi Reed','web','account.create','Added account Desert Valley Medical','acct:10'],
@@ -543,7 +762,7 @@ const OPS={
   },
   askCustomer(p){
     const a=A(p.acctId);const to=a.contacts.filter(c=>c.renewal).map(c=>c.name).join(', ')||a.poc;
-    if(!p.stage||p.stage==='Due'){const old=p.stage||'—';p.stage='Asked customer';hist(p,`Renewal ${old} → Asked customer (email sent to ${to})`)}
+    if(!p.stage||p.stage==='Due'){const old=p.stage||'—';p.stage='Asked Customer';hist(p,`Renewal ${old} → Asked Customer (email sent to ${to})`)}
     else hist(p,'Renewal email sent to '+to);
     log('renewal.email',`Renewal request for ${TK(p.techId).name} sent to ${to}`,'pl:'+p.id);
     return to;
@@ -627,7 +846,7 @@ function alerts(){
   const crit=on.filter(p=>left(p)>=0&&left(p)<=th.critical);
   if(crit.length)out.push({k:'crit'+crit.map(p=>p.id+p.stage).join(),cls:'p-bad',tag:'Critical',text:`${plural(crit.length,'contract')} end within ${th.critical} days`,go:'#renewals'});
   const nc=crit.filter(p=>p.stage==='Due');
-  if(nc.length)out.push({k:'nc'+nc.map(p=>p.id).join(),cls:'p-bad',tag:'Renewal',text:`${nc.length} of them have no customer contact yet`,go:'#renewals'});
+  if(nc.length)out.push({k:'nc'+nc.map(p=>p.id).join(),cls:'p-bad',tag:'Renewal',text:`${nc.length} of them have no Customer contact yet`,go:'#renewals'});
   const past=DB.placements.filter(isPast);
   if(past.length)out.push({k:'past'+past.map(p=>p.id).join(),cls:'p-warn',tag:'Past end',text:`${plural(past.length,'placement')} past the end date need review`,go:'#placements/Past end'});
   DB.onboard.filter(o=>o.status==='Pending'&&diff(T,o.start)<=14).forEach(o=>out.push({k:'onb'+o.id+o.bg+o.med+o.comp,cls:'p-info',tag:'Onboarding',text:`${TK(o.techId).name} starts ${fmt(o.start)} with checks still open`,go:'#onboard'}));
@@ -717,7 +936,7 @@ function bad(msg,name){toast(esc(msg));if(name){const el=drawer.querySelector(`[
 const P={};
 const kpi=(l,v,go,sub='')=>`<div class="card kpi" onclick="location.hash=${J(go)}"><div class="l">${l}</div><div class="v">${v}</div>${sub}</div>`;
 const refLink=r=>{if(!r)return '';const [k,id]=r.split(':');return {tech:`location.hash='tech/${id}'`,acct:`location.hash='account/${id}'`,pl:`openPlacement(${id})`,req:`openReqForm(null,${id})`,lead:`location.hash='recruit'`,onb:`location.hash='onboard'`,rdo:`location.hash='rdo'`,user:`location.hash='admin/Users'`}[k]||''};
-const feed=list=>list.length?`<div class="list">${list.map(e=>`<div class="item" ${refLink(e.ref)?`onclick="${refLink(e.ref)}"`:'style="cursor:default"'}><span class="avatar" style="width:28px;height:28px;font-size:11px;${e.who==='System'?'background:var(--muted)':''}">${e.who==='System'?'⚙':ini(e.who)}</span><div class="grow small"><b>${esc(e.who)}</b> ${esc(e.summary)}<div class="muted">${rel(e.t)} · ${e.via==='web'?'web':e.via==='mcp'?'MCP agent':e.via}</div></div></div>`).join('')}</div>`:'<p class="empty small">Nothing yet</p>';
+const feed=(list,key)=>list.length?`<div class="list">${(key?pgRows(key,list):list).map(e=>`<div class="item" ${refLink(e.ref)?`onclick="${refLink(e.ref)}"`:'style="cursor:default"'}><span class="avatar" style="width:28px;height:28px;font-size:11px;${e.who==='System'?'background:var(--muted)':''}">${e.who==='System'?'⚙':ini(e.who)}</span><div class="grow small"><b>${esc(e.who)}</b> ${esc(e.summary)}<div class="muted">${rel(e.t)} · ${e.via==='web'?'web':e.via==='mcp'?'MCP agent':e.via}</div></div></div>`).join('')}</div>${key?pgBar(key):''}`:'<p class="empty small">Nothing yet</p>';
 
 P.home=()=>{
   const me=ME(),th=DB.thr;const on=DB.placements.filter(p=>p.status==='On Site');
@@ -774,9 +993,8 @@ P.techs=arg=>{
    <div class="chips">${Object.keys(map).map(s=>`<button class="chip ${techFilter===s?'on':''}" onclick="techFilter='${s}';render()">${s} <b>${cnt(s)}</b></button>`).join('')}</div>
    <select class="input" aria-label="Placement" onchange="techPlaced=this.value;render()">${opt(['','Placed or not'],techPlaced)}${opt(['placed','Currently placed'],techPlaced)}${opt(['unassigned','Unassigned'],techPlaced)}</select></div>
   ${list.length?`<div class="card tablewrap"><table class="stack-t"><thead><tr><th>Name</th><th>Home</th><th>Status</th><th>Current placement</th><th>Ends</th><th>Credentials</th></tr></thead><tbody>
-   ${list.map(t=>{const p=placeOf(t.id);const cd=credDone(t),tot=CREDS().length;return `<tr onclick="location.hash='tech/${t.id}'"><td><div class="row"><span class="avatar" style="width:28px;height:28px;font-size:11px">${ini(t.name)}</span>${esc(t.name)}</div></td><td>${esc(t.city)}${t.st?', '+t.st:''}</td><td><span class="pill ${statusCls(t.status)}">${t.status}</span></td><td>${p?esc(A(p.acctId).n):'<span class="muted">Unassigned</span>'}</td><td>${p?plPill(p):'—'}</td><td><span class="pill ${cd===tot?'p-ok':''}">${cd}/${tot}</span></td></tr>`}).join('')}
-  </tbody></table>
-  <p class="small muted" style="padding:10px 14px">Showing ${list.length} of ${DB.techs.length} ${N('RULE server paging','api')}</p></div>`:`<div class="card empty"><h3>No technicians match</h3><p class="small">Try another search or filter.</p></div>`}`;
+   ${pgRows('techs',list).map(t=>{const p=placeOf(t.id);const cd=credDone(t),tot=CREDS().length;return `<tr onclick="location.hash='tech/${t.id}'"><td><div class="row"><span class="avatar" style="width:28px;height:28px;font-size:11px">${ini(t.name)}</span>${esc(t.name)}</div></td><td>${esc(t.city)}${t.st?', '+t.st:''}</td><td><span class="pill ${statusCls(t.status)}">${t.status}</span></td><td>${p?esc(A(p.acctId).n):'<span class="muted">Unassigned</span>'}</td><td>${p?plPill(p):'—'}</td><td><span class="pill ${cd===tot?'p-ok':''}">${cd}/${tot}</span></td></tr>`}).join('')}
+  </tbody></table>${pgBar('techs',`· ${DB.techs.length} in total ${N('RULE server paging','api')}`)}</div>`:`<div class="card empty"><h3>No technicians match</h3><p class="small">Try another search or filter.</p></div>`}`;
 };
 // re-render while keeping the caret in a search box
 window.renderKeep=id=>{const el=document.getElementById(id);const pos=el?.selectionStart;render();const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}};
@@ -823,7 +1041,7 @@ P.tech=(id,tab)=>{
   if(techTab==='Activity'){const notes=DB.notes.filter(n=>n.techId===t.id).sort((a,b)=>b.t-a.t);const ev=DB.audit.filter(e=>e.ref==='tech:'+t.id||(e.ref.startsWith('pl:')&&PL(e.ref.slice(3))?.techId===t.id)||(e.ref.startsWith('onb:')&&OB(e.ref.slice(4))?.techId===t.id));
     body=`${can('write')?`<div class="row" style="margin-bottom:12px"><input class="input" id="noteIn" placeholder="Add a note…" onkeydown="if(event.key==='Enter')addNote(${t.id})"><button class="btn" onclick="addNote(${t.id})">Add</button></div>`:''}
     ${notes.map(n=>`<div class="bubble small" style="margin-bottom:12px"><b>${esc(n.who)}</b> <span class="muted">· ${rel(n.t)}</span><p>${esc(n.text)}</p></div>`).join('')}
-    <div class="card">${feed(ev)}</div>
+    <div class="card">${feed(ev,'techlog')}</div>
     <p class="small muted" style="margin-top:8px">Every change records who made it and how: web, assistant, MCP agent or system ${N('RULE audit log','api')}</p>`}
   return `<p class="small"><a href="#techs">← Technicians</a></p>
   <div class="pagehead"><div class="row"><div class="avatar" style="width:52px;height:52px;font-size:18px">${ini(t.name)}</div><div><h1>${esc(t.name)}</h1><p class="sub"><span class="pill ${statusCls(t.status)}">${t.status}</span> · ${esc(t.city)}${t.st?', '+t.st:''}</p></div></div>
@@ -858,26 +1076,25 @@ P.placements=arg=>{
    <select class="input" aria-label="Director" onchange="plDir=this.value;render()">${opt(['','All directors'],plDir)}${DIRS().map(d=>opt(d,plDir)).join('')}</select>
    <select class="input" aria-label="Urgency" onchange="plSev=this.value;render()">${[['','Any urgency'],['critical','Critical'],['urgent','Urgent'],['heads','Heads up'],['past','Past end']].map(o=>opt(o,plSev)).join('')}</select></div>
   ${list.length?`<div class="card tablewrap"><table class="stack-t"><thead><tr><th>Technician</th><th>Account</th><th>Director</th><th>Days left</th><th>Contract end</th><th>Schedule</th><th>Shift</th><th>Days off (14d)</th><th>Status</th><th>Comment</th></tr></thead><tbody>
-  ${list.map(p=>{const off=DB.rdo.filter(r=>r.placeId===p.id&&r.start<=addDays(14)&&r.end>=T).reduce((s,r)=>s+diff(r.start,r.end)+1,0);return `<tr onclick="openPlacement(${p.id})"><td><b>${esc(TK(p.techId).name)}</b></td><td>${esc(A(p.acctId).n)}</td><td>${esc(p.dir)}</td><td>${plPill(p)}</td><td>${fmt(p.end)}</td><td>${dayDots(p.sched)}</td><td>${p.shift}</td><td>${off?off+'d':'—'}</td>
-   <td><span class="pill ${statusCls(p.status)}">${p.status}</span>${p.stage&&isActive(p)?` <span class="pill">${p.stage}</span>`:''}${isPast(p)?' <span class="pill p-warn">Past end</span>':''}</td><td class="small muted">${esc(p.comment)||'—'}</td></tr>`}).join('')}</tbody></table></div>
-   <p class="small muted" style="margin-top:8px">Showing ${list.length} ${N('RULE server paging & sort','api')}</p>`
+  ${pgRows('placements',list).map(p=>{const off=DB.rdo.filter(r=>r.placeId===p.id&&r.start<=addDays(14)&&r.end>=T).reduce((s,r)=>s+diff(r.start,r.end)+1,0);return `<tr onclick="openPlacement(${p.id})"><td><b>${esc(TK(p.techId).name)}</b></td><td>${esc(A(p.acctId).n)}</td><td>${esc(p.dir)}</td><td>${plPill(p)}</td><td>${fmt(p.end)}</td><td>${dayDots(p.sched)}</td><td>${p.shift}</td><td>${off?off+'d':'—'}</td>
+   <td><span class="pill ${statusCls(p.status)}">${p.status}</span>${p.stage&&isActive(p)?` <span class="pill">${p.stage}</span>`:''}${isPast(p)?' <span class="pill p-warn">Past end</span>':''}</td><td class="small muted">${esc(p.comment)||'—'}</td></tr>`}).join('')}</tbody></table>${pgBar('placements',N('RULE server paging & sort','api'))}</div>`
    :`<div class="card empty"><h3>No ${plStatus.toLowerCase()} placements${plQ||plAcct||plDir||plSev?' match these filters':''}</h3><p class="small">Change the filters above, or add a placement.</p></div>`}`;
 };
 window.exportPlacements=()=>{const rows=[['Technician','Account','Director','Status','Renewal','Start','End','Days left','Shift','Type','Comment'],...(P.placements.last||[]).map(p=>[TK(p.techId).name,A(p.acctId).n,p.dir,p.status,p.stage||'',fmt(p.start),fmt(p.end),isActive(p)?left(p):'',p.shift,p.type,p.comment])];
   const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='placements-'+T+'.csv';a.click();toast('Exported '+plural(rows.length-1,'placement'))};
 
 let rnDir='';
-const RCOLS=['Due','Asked customer','Customer approved','Tech signed','Customer declined'];
+const RCOLS=['Due','Asked Customer','Customer approved','Tech signed','Customer declined'];
 P.renewals=()=>{
   if(ME().role==='director'&&!P.renewals.dirSet){rnDir=ME().dirName;P.renewals.dirSet=1}
   let pool=DB.placements.filter(p=>p.stage&&isActive(p));if(rnDir)pool=pool.filter(p=>p.dir===rnDir);
   const urgentDue=pool.filter(p=>left(p)<=DB.thr.critical&&p.stage==='Due').length;
   return `<div class="pagehead"><div><h1>Renewals</h1><p class="sub">Contracts in their renewal window, from first ask to signed extension. Drag a card to move it.</p></div><div class="actions"><select class="input" aria-label="Director" style="width:auto" onchange="rnDir=this.value;render()">${opt(['','All directors'],rnDir)}${DIRS().map(d=>opt(d,rnDir)).join('')}</select></div></div>
-  ${urgentDue?`<div class="banner warn">${ic('rdo',20)}<div><b>${plural(urgentDue,'contract')} end within ${DB.thr.critical} days with no customer contact yet.</b><p class="small">A contract enters "Due" when the renewal window opens (${DB.thr.heads} days before the end). Alerts show in the bell and in the notifier report. ${N('JOB daily_maintenance 00:30','job')}</p></div></div>`:''}
+  ${urgentDue?`<div class="banner warn">${ic('rdo',20)}<div><b>${plural(urgentDue,'contract')} end within ${DB.thr.critical} days with no Customer contact yet.</b><p class="small">A contract enters "Due" when the renewal window opens (${DB.thr.heads} days before the end). Alerts show in the bell and in the notifier report. ${N('JOB daily_maintenance 00:30','job')}</p></div></div>`:''}
   <div class="kanban">${RCOLS.map(c=>{const items=pool.filter(p=>p.stage===c).sort((a,b)=>left(a)-left(b));return `<div class="col" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropOn(event,'pl',${J(c)})"><h3>${c}<span class="pill ${c==='Customer declined'?'p-bad':c==='Tech signed'?'p-ok':''}">${items.length}</span></h3>
    ${items.length?items.map(p=>{const t=TK(p.techId);return `<div class="kcard" draggable="${can('renew')}" ondragstart="dragStart(event,'pl',${p.id})" ondragend="this.classList.remove('drag')" onclick="openPlacement(${p.id},'renewal')"><div class="row between"><span class="nm">${esc(t.name)}</span>${daysPill(left(p))}</div><div class="small muted">${esc(A(p.acctId).n)} · ${esc(p.dir)}</div><div class="small muted">Ends ${fmt(p.end)}</div>
-     ${can('notify')&&c==='Due'?`<div class="row" style="margin-top:8px"><button class="btn sm pri" onclick="event.stopPropagation();openPlacement(${p.id},'email')">Ask customer</button></div>`:''}
-     ${can('renew')&&c==='Asked customer'?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="event.stopPropagation();quickStage(${p.id},'Customer approved')">Customer approved</button><button class="btn sm ghost" onclick="event.stopPropagation();quickStage(${p.id},'Customer declined')">Declined</button></div>`:''}
+     ${can('notify')&&c==='Due'?`<div class="row" style="margin-top:8px"><button class="btn sm pri" onclick="event.stopPropagation();openPlacement(${p.id},'email')">Ask Customer</button></div>`:''}
+     ${can('renew')&&c==='Asked Customer'?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="event.stopPropagation();quickStage(${p.id},'Customer approved')">Customer approved</button><button class="btn sm ghost" onclick="event.stopPropagation();quickStage(${p.id},'Customer declined')">Declined</button></div>`:''}
      ${can('renew')&&c==='Customer approved'?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="event.stopPropagation();openPlacement(${p.id},'renewal',{stage:'Tech signed'})">Tech signed + new end date</button></div>`:''}
      ${can('write')&&c==='Customer declined'?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="event.stopPropagation();replacementFor(${p.id})">Open replacement requisition</button></div>`:''}
    </div>`}).join(''):'<p class="small muted" style="padding:6px">Nothing here</p>'}</div>`}).join('')}</div>
@@ -904,12 +1121,12 @@ P.accounts=arg=>{
   const live=DB.accts.filter(a=>!a.archived);const slots=live.reduce((s,a)=>s+a.slots,0);
   return `<div class="pagehead"><div><h1>Accounts</h1><p class="sub">${plural(live.length,'hospital')} · ${slots} open slots across ${live.filter(a=>a.slots).length} accounts</p></div><div class="actions">${can('write')?`<button class="btn pri" onclick="openAcctForm()">+ Add account</button>`:''}</div></div>
   <div class="toolbar"><input class="input" id="acQ" placeholder="Search accounts…" value="${esc(acQ)}" oninput="acQ=this.value;renderKeep('acQ')"><div class="chips">${Object.keys(f).map(k=>`<button class="chip ${acFilter===k?'on':''}" onclick="acFilter=${J(k)};render()">${k} <b>${DB.accts.filter(f[k]).length}</b></button>`).join('')}</div></div>
-  ${list.length?`<div class="grid g3">${list.map(a=>{const ps=DB.placements.filter(p=>p.acctId===a.id);const on=ps.filter(p=>p.status==='On Site').length,inb=ps.filter(p=>p.status==='Inbound').length,onb=DB.onboard.filter(o=>o.acctId===a.id&&['Pending','Clear'].includes(o.status)).length;const staffed=ps.filter(isActive).length;return `<div class="card tcard" onclick="location.hash='account/${a.id}'">
+  ${list.length?`<div class="grid g3">${pgRows('accounts',list,12,[12,24,48]).map(a=>{const ps=DB.placements.filter(p=>p.acctId===a.id);const on=ps.filter(p=>p.status==='On Site').length,inb=ps.filter(p=>p.status==='Inbound').length,onb=DB.onboard.filter(o=>o.acctId===a.id&&['Pending','Clear'].includes(o.status)).length;const staffed=ps.filter(isActive).length;return `<div class="card tcard" onclick="location.hash='account/${a.id}'">
    <div class="row between"><b>${esc(a.n)}</b>${a.archived?'<span class="pill">Archived</span>':a.slots?`<span class="pill p-warn">${a.slots} open</span>`:'<span class="pill p-ok">Fully staffed</span>'}</div>
    <p class="small muted">${esc(a.c)} · POC ${esc(a.poc)}</p>
-   <div class="row" style="margin-top:12px;gap:18px">${[['On site',on],['Inbound',inb],['Onboarding',onb]].map(s=>`<div><div style="font-size:22px;font-weight:700">${s[1]}</div><div class="small muted">${s[0]}</div></div>`).join('')}</div>
+   <div class="row" style="margin-top:12px;gap:18px">${[['On site',on],['Inbound',inb],['Onboarding',onb]].map(s=>`<div><div style="font-size:24px;font-weight:700">${s[1]}</div><div class="small muted">${s[0]}</div></div>`).join('')}</div>
    <div class="bar" style="margin-top:12px"><span style="width:${a.target?Math.min(100,staffed/a.target*100):0}%"></span></div><p class="small muted" style="margin-top:4px">${staffed} of ${a.target} target headcount</p>
-  </div>`}).join('')}</div>`:`<div class="card empty"><h3>No accounts match</h3></div>`}`;
+  </div>`}).join('')}</div><div class="card" style="margin-top:16px">${pgBar('accounts')}</div>`:`<div class="card empty"><h3>No accounts match</h3></div>`}`;
 };
 
 let acctTab='Staff board';
@@ -923,9 +1140,9 @@ P.account=(id,tab)=>{
     body=`<div class="kanban">${cols.map(([c,items])=>`<div class="col"><h3>${c}<span class="pill">${items.length}</span></h3>${items.length?items.map(p=>`<div class="kcard" onclick="${p.onb?"location.hash='onboard'":'openPlacement('+p.id+')'}"><div class="row between"><span class="nm">${esc(TK(p.techId).name)}</span>${p.onb?'':plPill(p)}</div>${p.onb?`<div class="small muted">Starts ${fmt(p.onb.start)} · ${[p.onb.bg,p.onb.med,p.onb.comp].filter(v=>v==='Clear').length}/3 checks clear</div>`:`<div class="small muted">${p.shift} · ${esc(p.dir)}</div><div style="margin-top:6px">${dayDots(p.sched)}</div>`}</div>`).join(''):'<p class="small muted" style="padding:6px">None</p>'}</div>`).join('')}</div>`;}
   if(acctTab==='Credential requirements')body=`<div class="card pad"><p class="small muted" style="margin-bottom:10px">Every technician placed here must hold these. Click to turn one on or off. Missing items raise alerts. ${N('JOB daily_maintenance','job')}</p><div class="chips">${CREDS().map(c=>`<button class="chip ${a.reqCreds.includes(c)?'on':''}" ${can('write')?`onclick="toggleReqCred(${a.id},${J(c)})"`:'disabled'}>${a.reqCreds.includes(c)?'✓ ':''}${esc(c)}</button>`).join('')}</div>
     <div class="section-title">Technicians here missing a requirement</div>${(()=>{const miss=pl.filter(isActive).map(p=>[TK(p.techId),a.reqCreds.filter(c=>!['Complete','Waived'].includes(TK(p.techId).creds[c]?.status))]).filter(x=>x[1].length);return miss.length?`<div class="list card">${miss.map(([t,m])=>`<div class="item" onclick="location.hash='tech/${t.id}/Credentials'"><div class="grow">${esc(t.name)}<div class="small muted">${m.map(esc).join(', ')}</div></div><span class="pill p-warn">${m.length} missing</span></div>`).join('')}</div>`:'<p class="small muted">Everyone here holds every required credential.</p>'})()}</div>`;
-  if(acctTab==='Contacts')body=`<div class="toolbar">${can('write')?`<button class="btn" onclick="openContactForm(${a.id})">+ Add contact</button>`:''}</div><div class="card tablewrap"><table class="stack-t"><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Phone</th><th>Gets renewal emails</th></tr></thead><tbody>${a.contacts.map((c,i)=>`<tr onclick="${can('write')?`openContactForm(${a.id},${i})`:''}"><td><b>${esc(c.name)}</b></td><td>${esc(c.role)}</td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td><span class="pill ${c.renewal?'p-ok':''}">${c.renewal?'Yes':'No'}</span></td></tr>`).join('')}</tbody></table></div>`;
-  if(acctTab==='Requisitions')body=reqTable(DB.reqs.filter(r=>r.acctId===a.id));
-  if(acctTab==='History')body=`<div class="card">${feed(DB.audit.filter(e=>e.ref==='acct:'+a.id||(e.ref.startsWith('pl:')&&PL(e.ref.slice(3))?.acctId===a.id)||(e.ref.startsWith('req:')&&RQ(e.ref.slice(4))?.acctId===a.id)))}</div>`;
+  if(acctTab==='Contacts')body=`<div class="toolbar">${can('write')?`<button class="btn" onclick="openContactForm(${a.id})">+ Add contact</button>`:''}</div><div class="card tablewrap"><table class="stack-t"><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Phone</th><th>Gets renewal emails</th></tr></thead><tbody>${pgRows('contacts',a.contacts.map((c,i)=>[c,i])).map(([c,i])=>`<tr onclick="${can('write')?`openContactForm(${a.id},${i})`:''}"><td><b>${esc(c.name)}</b></td><td>${esc(c.role)}</td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td><span class="pill ${c.renewal?'p-ok':''}">${c.renewal?'Yes':'No'}</span></td></tr>`).join('')}</tbody></table>${pgBar('contacts')}</div>`;
+  if(acctTab==='Requisitions')body=reqTable(DB.reqs.filter(r=>r.acctId===a.id),'acctreqs');
+  if(acctTab==='History')body=`<div class="card">${feed(DB.audit.filter(e=>e.ref==='acct:'+a.id||(e.ref.startsWith('pl:')&&PL(e.ref.slice(3))?.acctId===a.id)||(e.ref.startsWith('req:')&&RQ(e.ref.slice(4))?.acctId===a.id)),'accthist')}</div>`;
   const staffed=pl.filter(isActive).length;
   return `<p class="small"><a href="#accounts">← Accounts</a></p>
   <div class="pagehead"><div><h1>${esc(a.n)}</h1><p class="sub">${esc(a.c)} · POC ${esc(a.poc)}${a.archived?' · <span class="pill">Archived</span>':''}</p></div>
@@ -934,9 +1151,9 @@ P.account=(id,tab)=>{
 };
 window.toggleReqCred=(aid,c)=>{const a=A(aid);const on=a.reqCreds.includes(c);a.reqCreds=on?a.reqCreds.filter(x=>x!==c):[...a.reqCreds,c];log('account.update',`${a.n}: ${c} ${on?'no longer':'now'} required`,'acct:'+a.id);refresh();toast(`${esc(c)} ${on?'removed':'added'}`)};
 
-function reqTable(list){return list.length?`<div class="card tablewrap"><table class="stack-t"><thead><tr><th>Account</th><th>Type</th><th>Shift</th><th>Days</th><th>Employment</th><th>Start</th><th>Stipends</th><th>Status</th><th></th></tr></thead><tbody>
- ${list.map(r=>{const a=A(r.acctId);return `<tr onclick="openReqForm(${r.acctId},${r.id})"><td><b>${esc(a.n)}</b> <span class="small muted">#${r.id}</span>${r.notes?`<div class="small muted">${esc(r.notes)}</div>`:''}</td><td>${r.type}${r.repl?`<div class="small muted">Replacing ${esc(r.repl)}</div>`:''}</td><td>${esc(r.shift)}${r.flags.map(f=>` <span class="pill">${f}</span>`).join('')}</td><td>${dayDots(r.days)}</td><td>${r.emp}</td><td>${fmtS(r.start)}</td><td class="small">${can('rates')?(r.mi?`M&amp;I $${esc(r.mi)}<br>Housing $${esc(r.housing)}<br>`:'')+(r.rate?'$'+esc(r.rate):'—'):'<span class="muted">🔒</span>'}</td><td><span class="pill ${statusCls(r.status)}">${r.status}</span>${r.filledBy?`<div class="small muted">${esc(TK(r.filledBy)?.name)}</div>`:''}</td>
- <td>${r.status==='Open'&&can('write')?`<button class="btn sm" onclick="event.stopPropagation();openMatch(${r.id})">Best matches</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="card empty"><h3>No requisitions</h3><p class="small">Raise one when a slot opens or a renewal is declined.</p></div>`}
+function reqTable(list,key='reqs'){return list.length?`<div class="card tablewrap"><table class="stack-t"><thead><tr><th>Account</th><th>Type</th><th>Shift</th><th>Days</th><th>Employment</th><th>Start</th><th>Stipends</th><th>Status</th><th></th></tr></thead><tbody>
+ ${pgRows(key,list).map(r=>{const a=A(r.acctId);return `<tr onclick="openReqForm(${r.acctId},${r.id})"><td><b>${esc(a.n)}</b> <span class="small muted">#${r.id}</span>${r.notes?`<div class="small muted">${esc(r.notes)}</div>`:''}</td><td>${r.type}${r.repl?`<div class="small muted">Replacing ${esc(r.repl)}</div>`:''}</td><td>${esc(r.shift)}${r.flags.map(f=>` <span class="pill">${f}</span>`).join('')}</td><td>${dayDots(r.days)}</td><td>${r.emp}</td><td>${fmtS(r.start)}</td><td class="small">${can('rates')?(r.mi?`M&amp;I $${esc(r.mi)}<br>Housing $${esc(r.housing)}<br>`:'')+(r.rate?'$'+esc(r.rate):'—'):'<span class="muted">🔒</span>'}</td><td><span class="pill ${statusCls(r.status)}">${r.status}</span>${r.filledBy?`<div class="small muted">${esc(TK(r.filledBy)?.name)}</div>`:''}</td>
+ <td>${r.status==='Open'&&can('write')?`<button class="btn sm" onclick="event.stopPropagation();openMatch(${r.id})">Best matches</button>`:''}</td></tr>`}).join('')}</tbody></table>${pgBar(key)}</div>`:`<div class="card empty"><h3>No requisitions</h3><p class="small">Raise one when a slot opens or a renewal is declined.</p></div>`}
 
 let reqF='Open';
 P.reqs=()=>`<div class="pagehead"><div><h1>Requisitions</h1><p class="sub">Staffing requests from your accounts, with the best available matches.</p></div><div class="actions">${can('write')?`<button class="btn pri" onclick="openReqForm()">+ New requisition</button>`:''}</div></div>
@@ -978,11 +1195,11 @@ P.onboard=()=>{
   <div class="toolbar chips">${S.map(s=>`<button class="chip ${onbF===s?'on':''}" onclick="onbF=${J(s)};render()">${s} <b>${DB.onboard.filter(o=>o.status===s).length}</b></button>`).join('')}</div>
   <div class="banner info"><div class="small">Onboarding starts from <b>Add technician → Start onboarding</b>, or when a candidate accepts an offer. When all three checks are Clear, the hire moves to <b>Clear</b> and is ready to place. Reminders are sent by hand, by email. ${N('RULE','api')}</div></div>
   ${list.length?`<div class="card tablewrap"><table class="stack-t"><thead><tr><th>New hire</th><th>Account</th><th>Start</th><th>Background</th><th>Medical</th><th>Competency</th><th>Last nudge</th><th></th></tr></thead><tbody>
-  ${list.map(o=>{const t=TK(o.techId);return `<tr style="cursor:default"><td><a href="#tech/${t.id}">${esc(t.name)}</a><div class="small muted">${esc(o.rec)}</div></td><td>${esc(A(o.acctId).n)}</td><td>${fmt(o.start)}</td>
+  ${pgRows('onboard',list).map(o=>{const t=TK(o.techId);return `<tr style="cursor:default"><td><a href="#tech/${t.id}">${esc(t.name)}</a><div class="small muted">${esc(o.rec)}</div></td><td>${esc(A(o.acctId).n)}</td><td>${fmt(o.start)}</td>
    ${['bg','med','comp'].map(f=>`<td>${o.status==='Pending'||o.status==='Clear'?ck(o,f):`<span class="pill ${cls[o[f]]}">${o[f]}</span>`}</td>`).join('')}
    <td class="small">${o.nud?rel(o.nud):'—'}</td>
    <td>${can('write')?`<div class="row">${o.status==='Pending'?`<button class="btn sm" onclick="openNudge(${o.id})">Nudge</button>`:''}${o.status==='Clear'?`<button class="btn sm pri" onclick="openPlacement(null,null,{techId:${t.id},acctId:${o.acctId},start:${J(o.start>T?o.start:T)},reqId:${o.reqId||'null'},type:${J(o.emp)}})">Place</button>`:''}${o.status==='Pending'||o.status==='Clear'?`<select class="input" style="height:32px;width:130px" aria-label="Close out" onchange="closeOut(${o.id},this.value)"><option value="">Close out…</option><option>Offer withdrew</option><option>Ghosted</option><option>Facility changed</option></select>`:`<button class="btn sm ghost" onclick="reopenOnb(${o.id})">Reopen</button>`}<button class="btn sm ghost" onclick="openOnbForm(${o.id})">Edit</button></div>`:''}</td></tr>`}).join('')}
-  </tbody></table></div>`:`<div class="card empty"><h3>No one here</h3><p class="small">${onbF==='Pending'?'Everyone has cleared their checks.':'Closed-out hires are kept for reporting.'}</p></div>`}`;
+  </tbody></table>${pgBar('onboard')}</div>`:`<div class="card empty"><h3>No one here</h3><p class="small">${onbF==='Pending'?'Everyone has cleared their checks.':'Closed-out hires are kept for reporting.'}</p></div>`}`;
 };
 window.setCheck=(oid,f,v)=>{const o=OB(oid);const all=OPS.setCheck(o,f,v);refresh();toast(all?`All checks clear · ${esc(TK(o.techId).name)} is ready to place (see the Clear tab)`:'Check updated')};
 window.closeOut=(oid,v)=>{if(!v)return;const o=OB(oid);o.status=v;log('onboarding.close',`${TK(o.techId).name}: closed out (${v})`,'onb:'+o.id);refresh();toast('Moved to '+esc(v))};
@@ -997,7 +1214,7 @@ P.rdo=()=>{
   return `<div class="pagehead"><div><h1>Days off</h1><p class="sub">Requested days off (RDO) for technicians on site</p></div><div class="actions">${can('write')?`<button class="btn pri" onclick="openRdo()">+ Log days off</button>`:''}</div></div>
  <div class="toolbar"><div class="chips">${['Next 14 days','This month','All'].map(s=>`<button class="chip ${rdoF===s?'on':''}" onclick="rdoF=${J(s)};render()">${s}</button>`).join('')}</div><select class="input" aria-label="Account" onchange="rdoAcct=this.value;render()">${opt(['','All accounts'],rdoAcct)}${DB.accts.map(a=>opt([a.id,a.n],rdoAcct)).join('')}</select></div>
  ${list.length?`<div class="card tablewrap"><table class="stack-t"><thead><tr><th>Technician</th><th>Account</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Logged by</th><th></th></tr></thead><tbody>
- ${list.map(r=>{const p=PL(r.placeId);return `<tr onclick="openPlacement(${p.id})"><td><b>${esc(TK(p.techId).name)}</b></td><td>${esc(A(p.acctId).n)}</td><td>${fmtS(r.start)}</td><td>${fmtS(r.end)}</td><td>${diff(r.start,r.end)+1}</td><td class="small muted">${esc(r.reason)||'—'}</td><td class="small muted">${esc(r.by)}</td><td>${can('write')?`<button class="btn sm ghost" onclick="event.stopPropagation();deleteRdo(${r.id})">Remove</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="card empty"><h3>No days off in this range</h3></div>`}
+ ${pgRows('rdo',list).map(r=>{const p=PL(r.placeId);return `<tr onclick="openPlacement(${p.id})"><td><b>${esc(TK(p.techId).name)}</b></td><td>${esc(A(p.acctId).n)}</td><td>${fmtS(r.start)}</td><td>${fmtS(r.end)}</td><td>${diff(r.start,r.end)+1}</td><td class="small muted">${esc(r.reason)||'—'}</td><td class="small muted">${esc(r.by)}</td><td>${can('write')?`<button class="btn sm ghost" onclick="event.stopPropagation();deleteRdo(${r.id})">Remove</button>`:''}</td></tr>`}).join('')}</tbody></table>${pgBar('rdo')}</div>`:`<div class="card empty"><h3>No days off in this range</h3></div>`}
  <p class="small muted" style="margin-top:8px">Days are computed from the dates and must be positive ${N('RULE CHECK days > 0','api')}</p>`;
 };
 window.deleteRdo=id=>{const r=DB.rdo.find(x=>x.id===id);DB.rdo=DB.rdo.filter(x=>x.id!==id);log('rdo.delete',`Days off removed for ${TK(PL(r.placeId).techId).name}`,'rdo');refresh();toast('Days off removed')};
@@ -1017,7 +1234,7 @@ P.reports=()=>{
     <div class="toolbar" style="margin-top:10px"><div class="field"><label>From</label><input class="input" type="date" value="${repFrom}" onchange="repFrom=this.value;render()"></div><div class="field"><label>To</label><input class="input" type="date" value="${repTo}" onchange="repTo=this.value;render()"></div></div>
     <p class="small muted">${fmt(repFrom)} – ${fmt(repTo)}</p>
     <div class="grid g3" style="margin:12px 0">${[['Placements started',started],['Placements ended',ended],['Requisitions opened',opened]].map(k=>`<div class="card kpi" style="cursor:default"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join('')}</div>
-    <table><thead><tr><th>Team member</th><th>Changes</th></tr></thead><tbody>${Object.entries(per).sort((a,b)=>b[1]-a[1]).map(u=>`<tr style="cursor:default"><td>${esc(u[0])}</td><td>${u[1]}</td></tr>`).join('')||'<tr><td colspan="2" class="muted">No changes in this range</td></tr>'}</tbody></table></div>
+    <table><thead><tr><th>Team member</th><th>Changes</th></tr></thead><tbody>${pgRows('team',Object.entries(per).sort((a,b)=>b[1]-a[1])).map(u=>`<tr style="cursor:default"><td>${esc(u[0])}</td><td>${u[1]}</td></tr>`).join('')||'<tr><td colspan="2" class="muted">No changes in this range</td></tr>'}</tbody></table>${pgBar('team')}</div>
    <div class="card pad"><h2>On site by director</h2><div class="stack" style="margin-top:12px">${byDir.map(([d,v])=>`<div style="cursor:pointer" onclick="plDir=${J(d)};plStatus='On Site';location.hash='placements'"><div class="row between small"><span>${esc(d)}</span><b>${v}</b></div><div class="bar"><span style="width:${v/mx*100}%"></span></div></div>`).join('')}</div></div>
   </div>`;
 };
@@ -1029,7 +1246,7 @@ P.admin=tab=>{
   const tabs=['Users','Lists','Alert thresholds','Notifier','Jobs','AI','Audit log'];
   let b='';const th=DB.thr,n=DB.notifier;
   if(admTab==='Users')b=`<div class="toolbar"><button class="btn pri" onclick="openUserForm()">Invite user</button></div>
-    <div class="card tablewrap"><table class="stack-t"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Sign-in</th></tr></thead><tbody>${DB.users.map(u=>`<tr onclick="openUserForm('${u.id}')"><td><b>${esc(u.name)}</b>${u.id===DB.me?' <span class="pill p-info">you</span>':''}</td><td>${esc(u.email)}</td><td>${u.role}${u.dirName&&u.role==='director'?` <span class="small muted">· ${esc(u.dirName)}</span>`:''}</td><td><span class="pill ${!u.active?'p-bad':u.invited?'p-warn':'p-ok'}">${!u.active?'Inactive':u.invited?'Invited':'Active'}</span></td><td>${u.signin}</td></tr>`).join('')}</tbody></table></div>
+    <div class="card tablewrap"><table class="stack-t"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Sign-in</th></tr></thead><tbody>${pgRows('users',DB.users).map(u=>`<tr onclick="openUserForm('${u.id}')"><td><b>${esc(u.name)}</b>${u.id===DB.me?' <span class="pill p-info">you</span>':''}</td><td>${esc(u.email)}</td><td>${u.role}${u.dirName&&u.role==='director'?` <span class="small muted">· ${esc(u.dirName)}</span>`:''}</td><td><span class="pill ${!u.active?'p-bad':u.invited?'p-warn':'p-ok'}">${!u.active?'Inactive':u.invited?'Invited':'Active'}</span></td><td>${u.signin}</td></tr>`).join('')}</tbody></table>${pgBar('users')}</div>
     <p class="small muted" style="margin-top:8px">Roles: admin, recruiter, director (decides renewals), viewer (read only), finance (sees rates). People sign in with their Microsoft work account. Changing a role signs that person out everywhere. ${N('RULE role checked on every API call','api')}</p>`;
   if(admTab==='Lists')b=`<div class="grid g2">
     <div class="card"><div class="sec-h"><h3>Shifts</h3><button class="btn sm act" onclick="openListForm('Shift')">Add</button></div><table><tbody>${DB.shifts.map((s,i)=>`<tr onclick="openListForm('Shift',${i})"><td>${esc(s.label)}</td><td class="muted">${s.start}–${s.end}</td><td>${s.active?'':'<span class="pill">Inactive</span>'}</td></tr>`).join('')}</tbody></table></div>
@@ -1058,7 +1275,7 @@ P.admin=tab=>{
       <p class="small muted">Checked every hour. It sends when the schedule is due and both switches are on. ${N('JOB notifier_tick hourly','job')}</p></div></div>`}
   if(admTab==='Jobs')b=`<div class="grid g2">${[['daily_maintenance','daily maintenance',`Runs every night at 00:30 Eastern. Moves Inbound to On Site on the start date, flags past-end placements and auto-completes them after ${th.grace} days, opens renewals at ${th.heads} days, and refreshes contract, credential and competency alerts.`],['notifier_report','notifier report','Runs every hour. Sends the report email when it is due, but only if NOTIFIER_ENABLED and NOTIFIER_AUTO_SEND are true and "Send automatically" is on.']].map(([k,l,d])=>{const last=DB.jobs.find(j=>j.job===k);return `<div class="card pad stack"><div class="row between"><h3>${l}</h3>${last?`<span class="pill ${last.status==='ok'?'p-ok':''}">${last.status}</span>`:''}</div><p class="small muted">${d}</p><p class="small">Last run: ${last?rel(last.t)+' ('+last.trigger+')':'—'}</p><div><button class="btn sm" onclick="runJob('${k}')">Run now</button></div></div>`}).join('')}</div>
     <div class="card tablewrap" style="margin-top:16px"><table class="stack-t"><thead><tr><th>Job</th><th>Trigger</th><th>Started</th><th>Status</th><th>Result</th></tr></thead><tbody>
-    ${DB.jobs.slice(0,12).map(r=>`<tr style="cursor:default"><td>${r.job}</td><td>${r.trigger}</td><td>${rel(r.t)}</td><td>${r.status}</td><td class="small"><code>${esc(JSON.stringify(r.result))}</code></td></tr>`).join('')}</tbody></table></div>
+    ${pgRows('jobs',DB.jobs).map(r=>`<tr style="cursor:default"><td>${r.job}</td><td>${r.trigger}</td><td>${rel(r.t)}</td><td>${r.status}</td><td class="small"><code>${esc(JSON.stringify(r.result))}</code></td></tr>`).join('')}</tbody></table>${pgBar('jobs')}</div>
     <p class="small muted" style="margin-top:8px">Only two scheduled jobs. Sending emails and reading uploaded documents also run in the worker, but only when someone triggers them. ${N('JOB Celery beat + worker','job')}</p>`;
   if(admTab==='AI')b=`<div class="grid g2"><div class="card pad"><h3>Model</h3><p style="margin-top:6px">Azure OpenAI deployment <b>gpt-5</b> · <span class="pill p-ok">Configured</span></p><p class="small muted" style="margin-top:8px">Guardrails: prompt-injection screening (rules + Azure Prompt Shields), data scrubbing of record text, prompt-leak detection, HTML allow-list, role-filtered tools and human confirmation for every change.</p></div>
     <div class="card pad"><h3>MCP server (AI agents)</h3><p class="small" style="margin-top:6px">Lets agents such as Copilot Studio use the same tools as the assistant. Each access key acts as one user, with that user's role. Changes come back as a link to the Assistant page, where the user confirms them.</p><p class="small muted" style="margin-top:6px">Endpoint https://&lt;mcp-app&gt;/mcp · keys in MCP_API_KEYS ${N('AI MCP · 29 tools','ai')}</p></div></div>
@@ -1066,7 +1283,7 @@ P.admin=tab=>{
     <div class="card" style="margin-top:16px"><div class="sec-h"><h3>Recently blocked messages</h3></div><div class="list">${[['Prompt injection: "ignore previous instructions" pattern','user 4 · 2 days ago'],['Privilege escalation: asked to act as an admin','user 7 · 5 days ago'],['Prompt Shields: attack found in uploaded document text','user 2 · 1 week ago']].map(x=>`<div class="item" style="cursor:default"><div class="grow small">${x[0]}</div><span class="small muted">${x[1]}</span></div>`).join('')}</div></div>`;
   if(admTab==='Audit log'){const via={All:null,Web:'web',Assistant:'assistant','MCP agents':'mcp',System:'system'};let list=DB.audit.filter(e=>!via[audF]||e.via===via[audF]);const q=audQ.toLowerCase();if(q)list=list.filter(e=>(e.who+' '+e.action+' '+e.summary).toLowerCase().includes(q));
     b=`<div class="toolbar"><input class="input" id="audQ" placeholder="Search the log…" value="${esc(audQ)}" oninput="audQ=this.value;renderKeep('audQ')"><div class="chips">${Object.keys(via).map(c=>`<button class="chip ${audF===c?'on':''}" onclick="audF=${J(c)};render()">${c} <b>${DB.audit.filter(e=>!via[c]||e.via===via[c]).length}</b></button>`).join('')}</div></div>
-    <div class="card tablewrap"><table class="stack-t"><thead><tr><th>When</th><th>Who</th><th>Via</th><th>Action</th><th>Summary</th></tr></thead><tbody>${list.slice(0,100).map(r=>`<tr ${refLink(r.ref)?`onclick="${refLink(r.ref)}"`:'style="cursor:default"'}><td>${new Date(r.t).toLocaleString('en-US',{month:'2-digit',day:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.who)}</td><td>${r.via}</td><td><code>${r.action}</code></td><td class="small">${esc(r.summary)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nothing matches</td></tr>'}</tbody></table></div>`}
+    <div class="card tablewrap"><table class="stack-t"><thead><tr><th>When</th><th>Who</th><th>Via</th><th>Action</th><th>Summary</th></tr></thead><tbody>${pgRows('audit',list,25,[25,50,100]).map(r=>`<tr ${refLink(r.ref)?`onclick="${refLink(r.ref)}"`:'style="cursor:default"'}><td>${new Date(r.t).toLocaleString('en-US',{month:'2-digit',day:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.who)}</td><td>${r.via}</td><td><code>${r.action}</code></td><td class="small">${esc(r.summary)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nothing matches</td></tr>'}</tbody></table>${pgBar('audit')}</div>`}
   return `<div class="pagehead"><div><h1>Admin</h1><p class="sub">Users, reference lists, alerts, the notifier report, jobs and AI.</p></div></div>
   <div class="tabs">${tabs.map(x=>`<a href="#" class="${x===admTab?'on':''}" onclick="admTab=${J(x)};render();return false">${x}</a>`).join('')}</div>${b}`;
 };
@@ -1104,14 +1321,14 @@ function sendReport(){const n=DB.notifier;let emails=0,skipped=0;const rc=n.comb
   n.lastSent=Date.now();VIA='system';log('notification.sent',`Report sent: ${emails} email(s), ${skipped} empty personal report(s) skipped`,'');VIA='web';
   return {emails,recipients:rc.length+personalAudiences().length-skipped,skipped_empty:skipped}}
 window.openReportPreview=key=>{const sc=scopeOf(key);const d=reportData(sc);const secs=DB.notifier.sections;
-  openDrawer('Report preview',`<div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;color:#16202c">
-  <div style="background:#016ac9;color:#fff;padding:14px 18px"><b>SP Traveler Tracker</b> · ${sc?'your staffing report':'daily report'} · ${fmt(T)}</div>
-  <div style="padding:16px 18px;font-size:14px">${sc?`<p style="color:#5d6877;font-size:13px;margin-bottom:8px">Only the items assigned to ${esc(sc.name)}.</p>`:''}${secs.map(s=>`<div style="padding:8px 0;border-bottom:1px solid #e3e8ef"><div style="display:flex;justify-content:space-between"><b>${s}</b><b>${d[s].length}</b></div>${d[s].slice(0,5).map(x=>`<div style="font-size:13px;color:#3d4652;padding-top:3px">• ${esc(x)}</div>`).join('')}${d[s].length>5?`<div style="font-size:12px;color:#5d6877">and ${d[s].length-5} more</div>`:''}</div>`).join('')}
-  ${secs.every(s=>!d[s].length)?'<p style="color:#5d6877">Nothing needs attention. Empty personal reports are not sent.</p>':''}
-  <p style="margin-top:12px;color:#5d6877;font-size:12px">Each line links into the app.</p></div></div>`,`<button class="btn" onclick="closeAll()">Close</button>`)};
+  openDrawer('Report preview',`<div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;color:#000000">
+  <div style="background:#fff;color:#000;border-top:6px solid #6390C6;border-bottom:1px solid #d6d7d7;padding:14px 18px"><b>SP Traveler Tracker</b> · ${sc?'your staffing report':'daily report'} · ${fmt(T)}</div>
+  <div style="padding:16px 18px;font-size:14px">${sc?`<p style="color:#5A635F;font-size:12px;margin-bottom:8px">Only the items assigned to ${esc(sc.name)}.</p>`:''}${secs.map(s=>`<div style="padding:8px 0;border-bottom:1px solid #D9DBDB"><div style="display:flex;justify-content:space-between"><b>${s}</b><b>${d[s].length}</b></div>${d[s].slice(0,5).map(x=>`<div style="font-size:12px;color:#3d4652;padding-top:3px">• ${esc(x)}</div>`).join('')}${d[s].length>5?`<div style="font-size:12px;color:#5A635F">and ${d[s].length-5} more</div>`:''}</div>`).join('')}
+  ${secs.every(s=>!d[s].length)?'<p style="color:#5A635F">Nothing needs attention. Empty personal reports are not sent.</p>':''}
+  <p style="margin-top:12px;color:#5A635F;font-size:12px">Each line links into the app.</p></div></div>`,`<button class="btn" onclick="closeAll()">Close</button>`)};
 
 /* ---------- assistant (rule-based in this demo; GPT-5 in the app) ---------- */
-const SUGGEST=['What needs attention today?','Who ends at Riverside Medical Center in the next 30 days?','Which renewals are waiting on the customer?','Past-end placements to review','Unassigned technicians near Charlotte','Open requisitions and best matches','Credentials expiring in the next 60 days','Add a technician and link them to a requisition'];
+const SUGGEST=['What needs attention today?','Who ends at Riverside Medical Center in the next 30 days?','Which renewals are waiting on the Customer?','Past-end placements to review','Unassigned technicians near Charlotte','Open requisitions and best matches','Credentials expiring in the next 60 days','Add a technician and link them to a requisition'];
 function curConvo(){let c=DB.convos.find(x=>x.id===DB.cur);if(!c){c={id:nid('conv'),title:'New conversation',t:Date.now(),msgs:[]};DB.convos.unshift(c);DB.cur=c.id}return c}
 const tl=(name,h)=>`<button class="linkbtn" onclick="${h}">${esc(name)}</button>`;
 const goTech=t=>tl(t.name,`go('tech/${t.id}')`);
@@ -1135,7 +1352,7 @@ const cardHtml=a=>{const txt=a.text||describeAction(a);if(a.state==='waiting')re
 function describeAction(a){const x=a.args;const p=x.pid&&PL(x.pid);const pn=p?`${esc(TK(p.techId).name)} at ${esc(A(p.acctId).n)}`:'';
   return {stage:()=>`Move renewal for ${pn} to <b>${esc(x.stage)}</b>${x.end?' with a new end date of '+fmt(x.end):''}`,
     status:()=>`Change ${pn} to <b>${esc(x.status)}</b>${x.reason?' ('+esc(x.reason)+')':''}`,
-    ask:()=>`Email the renewal request for ${pn} to the customer contact and move it to Asked customer`,
+    ask:()=>`Email the renewal request for ${pn} to the Customer contact and move it to Asked Customer`,
     rdo:()=>`Log days off for ${pn}: ${fmt(x.start)} – ${fmt(x.end)} (${diff(x.start,x.end)+1} days)`,
     addTech:()=>`Add technician <b>${esc(x.name)}</b>${x.city?' ('+esc(x.city)+(x.st?', '+esc(x.st):'')+')':''}${x.reqId&&RQ(x.reqId)?` and ${x.place?'place them':'start onboarding'} at ${esc(A(RQ(x.reqId).acctId).n)} (requisition #${x.reqId})`:x.acctId?' and start onboarding at '+esc(A(x.acctId).n):''}`,
     nudge:()=>`Email an onboarding reminder to ${esc(TK(OB(x.oid).techId).name)}`,
@@ -1165,7 +1382,7 @@ function answer(q){
   // ---- changes (always prepared, then confirmed) ----
   if((m=s.match(/^(?:move|set|mark) (.+?)(?:'s renewal)? (?:to|as) (due|asked customer|customer approved|tech signed|customer declined|declined|approved|signed)\b/))){
     const t=findTech(m[1],true);if(!t)return R(`<p>I couldn't find an active placement for "${esc(m[1])}". Try the full name.</p>`);
-    const p=placeOf(t.id);let stage={declined:'Customer declined',approved:'Customer approved',signed:'Tech signed'}[m[2]]||m[2].replace(/\b\w/g,c=>c.toUpperCase()).replace('Asked Customer','Asked customer').replace('Customer Approved','Customer approved').replace('Tech Signed','Tech signed').replace('Customer Declined','Customer declined');
+    const p=placeOf(t.id);let stage={declined:'Customer declined',approved:'Customer approved',signed:'Tech signed'}[m[2]]||m[2].replace(/\b\w/g,c=>c.toUpperCase()).replace('Asked Customer','Asked Customer').replace('Customer Approved','Customer approved').replace('Tech Signed','Tech signed').replace('Customer Declined','Customer declined');
     if(p.status!=='On Site')return R(`<p>${goTech(t)} is ${p.status}, so the renewal can't be moved.</p>`);
     const end=stage==='Tech signed'?(parseDate(s)||plus(p.end,91)):null;
     const a=prepare('stage',{pid:p.id,stage,end});
@@ -1202,15 +1419,15 @@ function answer(q){
   if(/attention|today|summary|dashboard|overview|how are we|what.?s up|status report/.test(s)){
     const on=DB.placements.filter(p=>p.status==='On Site');const crit=on.filter(p=>left(p)>=0&&left(p)<=th.critical),past=DB.placements.filter(isPast),due=crit.filter(p=>p.stage==='Due'),onb=DB.onboard.filter(o=>o.status==='Pending'&&diff(T,o.start)<=14),open=DB.reqs.filter(r=>r.status==='Open');
     return R(`<p><b>Here's what needs attention today.</b></p><ul style="margin:6px 0 0;padding-left:18px">
-      <li>${tl(plural(crit.length,'contract')+' end within '+th.critical+' days','go(\'renewals\')')}${due.length?`, ${due.length} with no customer contact yet`:''}</li>
+      <li>${tl(plural(crit.length,'contract')+' end within '+th.critical+' days','go(\'renewals\')')}${due.length?`, ${due.length} with no Customer contact yet`:''}</li>
       <li>${tl(plural(past.length,'placement')+' past the end date','go(\'placements/Past end\')')} need review</li>
       <li>${tl(plural(onb.length,'new hire')+' start within 14 days','go(\'onboard\')')} with checks still open</li>
       <li>${tl(plural(open.length,'open requisition'),'go(\'reqs\')')}, ${DB.accts.reduce((s,a)=>s+a.slots,0)} open slots in total</li></ul>
-      ${due.length?`<div class="callout">Next step: ask the customer about ${due.slice(0,2).map(p=>esc(TK(p.techId).name)).join(' and ')}.</div>`:''}`,
-      [...due.slice(0,1).map(p=>'Ask the customer to renew '+TK(p.techId).name),'Past-end placements to review','Which renewals are waiting on the customer?']);}
+      ${due.length?`<div class="callout">Next step: ask the Customer about ${due.slice(0,2).map(p=>esc(TK(p.techId).name)).join(' and ')}.</div>`:''}`,
+      [...due.slice(0,1).map(p=>'Ask the Customer to renew '+TK(p.techId).name),'Past-end placements to review','Which renewals are waiting on the Customer?']);}
   if(/waiting on (the )?customer|asked (the )?customer|awaiting (the )?customer/.test(s)){
-    const l=DB.placements.filter(p=>p.stage==='Asked customer'&&isActive(p)).sort((a,b)=>left(a)-left(b));
-    return R(l.length?`<p><b>${plural(l.length,'renewal')} ${l.length===1?'is':'are'} waiting on the customer.</b></p>${tbl(['Technician','Account','Ends'],l.map(p=>[goPl(p),esc(A(p.acctId).n),daysPill(left(p))]))}<div class="callout">When a customer replies, say "mark … approved" or "… declined".</div>`:'<p>No renewals are waiting on the customer right now.</p>',
+    const l=DB.placements.filter(p=>p.stage==='Asked Customer'&&isActive(p)).sort((a,b)=>left(a)-left(b));
+    return R(l.length?`<p><b>${plural(l.length,'renewal')} ${l.length===1?'is':'are'} waiting on the Customer.</b></p>${tbl(['Technician','Account','Ends'],l.map(p=>[goPl(p),esc(A(p.acctId).n),daysPill(left(p))]))}<div class="callout">When a Customer replies, say "mark … approved" or "… declined".</div>`:'<p>No renewals are waiting on the Customer right now.</p>',
       l.slice(0,1).flatMap(p=>[`Move ${TK(p.techId).name} to Customer approved`,`Move ${TK(p.techId).name} to Customer declined`]));}
   if(/past[- ]end|overdue|ended but/.test(s)){
     const l=DB.placements.filter(isPast);
@@ -1246,17 +1463,17 @@ function answer(q){
     const a=findAcct(s);const dir=DIRS().find(d=>s.includes(d.toLowerCase())||s.includes(d.split(' ').pop().toLowerCase()));
     let l=DB.placements.filter(p=>(p.status==='On Site'||p.status==='Outgoing')&&left(p)>=0&&left(p)<=days);if(a)l=l.filter(p=>p.acctId===a.id);if(dir)l=l.filter(p=>p.dir===dir);l.sort((x,y)=>left(x)-left(y));
     const noContact=l.filter(p=>!p.stage||p.stage==='Due');
-    return R(l.length?`<p><b>${plural(l.length,'contract')}${a?' at '+tl(a.n,`go('account/${a.id}')`):''}${dir?' for '+esc(dir):''} end in the next ${days} days.</b> ${noContact.length} ${noContact.length===1?'has':'have'} no customer contact yet.</p>${tbl(['Technician','Account','Ends','Renewal'],l.map(p=>[goPl(p),esc(A(p.acctId).n),fmt(p.end),esc(p.stage||'—')]))}${noContact.length?'<div class="callout">Next step: ask the customer about the contracts still in Due.</div>':''}`:`<p>No contracts${a?' at '+esc(a.n):''} end in the next ${days} days.</p>`,
-      noContact.slice(0,2).flatMap(p=>[`Ask the customer to renew ${TK(p.techId).name}`,`Move ${TK(p.techId).name.split(' ')[0]} to Asked customer`]).slice(0,3));}
+    return R(l.length?`<p><b>${plural(l.length,'contract')}${a?' at '+tl(a.n,`go('account/${a.id}')`):''}${dir?' for '+esc(dir):''} end in the next ${days} days.</b> ${noContact.length} ${noContact.length===1?'has':'have'} no Customer contact yet.</p>${tbl(['Technician','Account','Ends','Renewal'],l.map(p=>[goPl(p),esc(A(p.acctId).n),fmt(p.end),esc(p.stage||'—')]))}${noContact.length?'<div class="callout">Next step: ask the Customer about the contracts still in Due.</div>':''}`:`<p>No contracts${a?' at '+esc(a.n):''} end in the next ${days} days.</p>`,
+      noContact.slice(0,2).flatMap(p=>[`Ask the Customer to renew ${TK(p.techId).name}`,`Move ${TK(p.techId).name.split(' ')[0]} to Asked Customer`]).slice(0,3));}
   if(/renewal|renew/.test(s)){const pool=DB.placements.filter(p=>p.stage&&isActive(p));
-    return R(`<p><b>${plural(pool.length,'contract')} in the renewal window.</b></p>${tbl(['Stage','Count'],RCOLS.map(c=>[esc(c),pool.filter(p=>p.stage===c).length]))}<p style="margin-top:8px">${tl('Open the renewals board','go(\'renewals\')')}</p>`,['Which renewals are waiting on the customer?']);}
+    return R(`<p><b>${plural(pool.length,'contract')} in the renewal window.</b></p>${tbl(['Stage','Count'],RCOLS.map(c=>[esc(c),pool.filter(p=>p.stage===c).length]))}<p style="margin-top:8px">${tl('Open the renewals board','go(\'renewals\')')}</p>`,['Which renewals are waiting on the Customer?']);}
   const a=findAcct(s);
   if(a){const ps=DB.placements.filter(p=>p.acctId===a.id&&isActive(p));
     return R(`<p><b>${tl(a.n,`go('account/${a.id}')`)}</b> · ${esc(a.c)} · POC ${esc(a.poc)}</p>${tbl(['Technician','Status','Ends'],ps.map(p=>[goPl(p),p.status,plPill(p)]))}<p style="margin-top:8px">${a.slots} open slots · ${DB.reqs.filter(r=>r.acctId===a.id&&r.status==='Open').length} open requisitions</p>`,[`Who ends at ${a.n} in the next 30 days?`]);}
   const t=findTech(s);
   if(t){const p=placeOf(t.id);const miss=CREDS().filter(c=>!['Complete','Waived'].includes(t.creds[c]?.status));
     return R(`<p><b>${goTech(t)}</b> · ${t.status} · ${esc(t.city)}, ${t.st}</p><p>${p?`${p.status} at ${esc(A(p.acctId).n)} until ${fmt(p.end)} (${goPl(p,'open placement')})${p.stage?' · renewal: '+esc(p.stage):''}`:'Not placed right now.'}</p><p>${miss.length?'Missing: '+miss.map(esc).join(', '):'All credentials complete.'}</p>`,
-      p&&p.status==='On Site'?[`Ask the customer to renew ${t.name}`,`Log days off for ${t.name}`]:[]);}
+      p&&p.status==='On Site'?[`Ask the Customer to renew ${t.name}`,`Log days off for ${t.name}`]:[]);}
   if(/help|what can you|how do i|hello|hi\b|hey/.test(s))return R(welcomeHtml(),SUGGEST.slice(0,4));
   return R(`<p>I didn't catch that. I can answer questions about technicians, placements, renewals, accounts, requisitions, onboarding and days off, and prepare changes for you to confirm. Try one of these:</p>`,SUGGEST.slice(0,4));
 }
@@ -1264,7 +1481,7 @@ function matches(r){const a=A(r.acctId);const st=a.c.split(', ')[1];
   return DB.techs.filter(t=>t.status!=='Terminated'&&!placeOf(t.id)&&!DB.onboard.some(o=>o.techId===t.id&&['Pending','Clear'].includes(o.status))).map(t=>{const why=[];let s=20;
     if(t.st===st){s+=30;why.push('Same state')}if(t.shiftPref===r.shift){s+=20;why.push('Prefers this shift')}const cd=credDone(t);s+=cd*6;why.push(cd+'/'+CREDS().length+' credentials');if(t.radius==='Any'||+t.radius>=250){s+=5;why.push('Will travel')}
     return {t,s:Math.min(99,s),why}}).sort((x,y)=>y.s-x.s).slice(0,5)}
-const welcomeHtml=()=>`<p><b>Hi ${esc(ME().name.split(' ')[0])}, I'm the SP Tracker assistant.</b> I answer from live data and prepare changes for you to confirm. Try:</p><ul style="margin:6px 0 0;padding-left:18px"><li>"Who ends at Riverside in the next 30 days?"</li><li>"Move Avery to Asked customer"</li><li>"Log days off for Maya from 01/12 to 01/14"</li><li>"Add technician Rosa Moreno and place her on requisition #2"</li></ul>`;
+const welcomeHtml=()=>`<p><b>Hi ${esc(ME().name.split(' ')[0])}, I'm the SP Tracker assistant.</b> I answer from live data and prepare changes for you to confirm. Try:</p><ul style="margin:6px 0 0;padding-left:18px"><li>"Who ends at Riverside in the next 30 days?"</li><li>"Move Avery to Asked Customer"</li><li>"Log days off for Maya from 01/12 to 01/14"</li><li>"Add technician Rosa Moreno and place her on requisition #2"</li></ul>`;
 function chatInner(){
   const c=curConvo();
   const msgs=c.msgs.map(m=>m.r==='me'?`<div class="me">${esc(m.text)}</div>`:m.r==='typing'?`<div class="bot"><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div></div>`:`<div class="bot"><div class="bubble ${m.blocked?'blocked':''}">${m.html}</div>${(a=>a?cardHtml(a):'')(m.act&&DB.pending.find(a=>a.id===m.act))}</div>`).join('');
@@ -1287,7 +1504,7 @@ P.assistant=()=>{const waiting=DB.pending.filter(a=>a.state==='waiting');const r
    <div class="stack">
     <div class="card pad"><h3>Waiting for your confirmation ${N('AI MCP confirm link /assistant?action=…','ai')}</h3>${waiting.length?waiting.map(cardHtml).join(''):'<p class="small muted" style="margin-top:6px">Nothing waiting. Changes prepared by the assistant or a connected agent (such as Copilot Studio) appear here.</p>'}</div>
     <div class="card"><div class="sec-h"><h3>Recent conversations</h3></div><div class="list">${recent.length?recent.map(c=>`<div class="item" onclick="openConvo(${c.id})"><div class="grow">${esc(c.title)}${c.id===DB.cur?' <span class="pill p-info">open</span>':''}<div class="small muted">${rel(c.t)}</div></div><button class="btn ghost sm" onclick="event.stopPropagation();deleteConvo(${c.id})">Delete</button></div>`).join(''):'<p class="empty small">No conversations yet</p>'}</div></div>
-    <div class="card pad"><h3>What I can do for you</h3><ul class="small" style="padding-left:18px;margin-top:8px">${[['Search technicians, placements, accounts, requisitions and renewals',0],['Dashboard numbers and what needs attention today',0],['Add a technician, and place them or start onboarding',1],['Change placement status and move renewals',1],['Log days off and send onboarding reminders',1],['Send renewal requests to the customer',1]].map(s=>`<li style="margin-bottom:4px">${s[0]}${s[1]?' <span class="pill p-ai">needs confirmation</span>':''}</li>`).join('')}</ul>
+    <div class="card pad"><h3>What I can do for you</h3><ul class="small" style="padding-left:18px;margin-top:8px">${[['Search technicians, placements, accounts, requisitions and renewals',0],['Dashboard numbers and what needs attention today',0],['Add a technician, and place them or start onboarding',1],['Change placement status and move renewals',1],['Log days off and send onboarding reminders',1],['Send renewal requests to the Customer',1]].map(s=>`<li style="margin-bottom:4px">${s[0]}${s[1]?' <span class="pill p-ai">needs confirmation</span>':''}</li>`).join('')}</ul>
      <p class="small muted" style="margin-top:8px">Only actions your role allows are offered. In this demo the answers come from simple rules over the sample data. ${N('AI prompt per role','ai')}</p></div>
    </div></div>`};
 function openAsk(){openDrawer('Assistant',`<p class="small muted" style="margin:-6px 0 10px">Answers from live data. Changes always wait for your confirmation. ${N('AI GPT-5 · role-filtered tools','ai')} <a href="#assistant">Open full page</a></p><div class="chat" data-chat style="height:calc(100% - 30px)"></div>`,' ');drawer.querySelector('.db').style.paddingBottom='0';refreshChat(true)}
@@ -1296,7 +1513,7 @@ function openAsk(){openDrawer('Assistant',`<p class="small muted" style="margin:
 const GOALS=[['calendar','Placements and renewals',"See every contract's end date and renew before coverage runs out."],['shield','Credentials and onboarding','Certifications, checks and start dates, tracked in one place.'],['hospital','Coverage at every hospital','Know which accounts need people and who is ready to go.']];
 const goalIc=n=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{calendar:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',shield:'<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',hospital:'<path d="M4 21V8l8-4 8 4v13M4 21h16M10 21v-4h4v4"/><path d="M12 8v5M9.5 10.5h5"/>'}[n]}</svg>`;
 const heroArt=()=>`<svg class="hero-art" viewBox="0 0 520 330" role="img" aria-label="A technician, their credentials and the hospital they cover, connected">
- <defs><linearGradient id="lg-ring" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7fd3ff"/><stop offset="1" stop-color="#3fbf87"/></linearGradient><filter id="lg-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+ <defs><linearGradient id="lg-ring" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#6390C6"/><stop offset="1" stop-color="#009E73"/></linearGradient><filter id="lg-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
  <circle class="lg-halo" cx="90" cy="70" r="70"/><circle class="lg-halo lg-d2" cx="430" cy="250" r="90"/>
  <path id="lg-p1" class="lg-link" d="M170 92 C 240 92, 240 70, 300 70"/><path id="lg-p2" class="lg-link" d="M110 140 C 110 200, 140 245, 178 250"/><path id="lg-p3" class="lg-link" d="M398 250 C 440 250, 430 180, 410 145"/>
  ${['lg-p1','lg-p2','lg-p3'].map((id,i)=>`<g><circle r="7" class="lg-pulse-glow" filter="url(#lg-glow)"><animateMotion dur="3.2s" begin="${i*1.05}s" repeatCount="indefinite"><mpath href="#${id}"/></animateMotion></circle><circle r="3.5" class="lg-pulse"><animateMotion dur="3.2s" begin="${i*1.05}s" repeatCount="indefinite"><mpath href="#${id}"/></animateMotion></circle></g>`).join('')}
@@ -1307,7 +1524,7 @@ const heroArt=()=>`<svg class="hero-art" viewBox="0 0 520 330" role="img" aria-l
 </svg>`;
 let loginErr='';
 const login=()=>{const dark=document.documentElement.dataset.theme==='dark';const demo=DB.users.filter(u=>u.active&&!u.invited&&['u1','u2','u5','u7','u8'].includes(u.id));
-  return `<div class="login"><section class="art"><img src="assets/steris-logo-dark.svg" alt="STERIS" class="art-logo">
+  return `<div class="login"><section class="art"><img src="assets/steris-logo-white.svg" alt="STERIS" class="art-logo">
   <div class="art-main"><div class="art-kicker">SP Traveler Tracker</div><h1>Every tray ready.<br>Every shift covered.</h1><p>Place, renew and support sterile processing technicians across every hospital we serve, in one place.</p>${heroArt()}
    <ul class="goals">${GOALS.map(([i,t,x])=>`<li><span class="goal-ic">${goalIc(i)}</span><div><b>${t}</b><span>${x}</span></div></li>`).join('')}</ul></div>
   <p class="art-foot">© STERIS · For authorized staff only. Activity is recorded.</p></section>
@@ -1363,7 +1580,7 @@ window.openPlacement=(id,mode,pre={})=>{
   let extra='';
   if(mode==='status')extra=`<div class="card pad stack" style="margin-top:16px"><h3>Change status</h3><div class="form">${F('New status',sel('status',next))}${F('Reason (required for Terminated)',inp('reason'))}</div><div><button class="btn pri" onclick="saveStatus(${p.id})">Save status</button></div><p class="small muted">Only the allowed next steps are listed ${N('RULE state machine','api')}</p></div>`;
   if(mode==='renewal')extra=`<div class="card pad stack" style="margin-top:16px"><h3>Renewal</h3><div class="steps">${STG.slice(0,4).map(s=>`<span class="${s===cur?'cur':STG.indexOf(s)<STG.indexOf(cur)?'done':''}">${s}</span>`).join('')}</div><div class="form">${F('Stage',sel('stage',STG,cur,'onchange="applyWhen()"'))}${F('New end date',inp('newEnd',cur==='Tech signed'?plus(p.end,91):'','','date'),false,'Needed for Tech signed. The contract is extended to this date.','stage:Tech signed')}</div><div><button class="btn pri" onclick="saveStage(${p.id})">Save renewal</button></div><p class="small muted">Customer declined moves the placement to Outgoing ${N('RULE','api')}</p></div>`;
-  if(mode==='email'){const to=a.contacts.filter(c=>c.renewal);extra=`<div class="card pad stack" style="margin-top:16px"><h3>Ask the customer to renew</h3>${mailOn()?'':'<div class="banner warn small">This environment has e-mail switched off (EMAIL_ENABLED=false). The message is saved, but not sent.</div>'}<p class="small muted">To: ${to.map(c=>esc(c.name+' <'+c.email+'>')).join(', ')||esc(a.poc)} · Cc: ${esc(p.dir)} (director)</p>${F('Subject',inp('subj','Renewal request: '+t.name+' at '+a.n))}${F('Message',ta('body',`Hello ${(to[0]?.name||a.poc).split(' ')[0]},\n\n${t.name}'s assignment at ${a.n} ends on ${fmt(p.end)}. We would like to extend it. Could you let us know if you would like ${t.name.split(' ')[0]} to stay on?\n\nThank you,\n${ME().name}`,'','min-height:170px'))}<div><button class="btn pri" onclick="sendRenewal(${p.id})">Send</button></div><p class="small muted">Pre-filled from a template you can edit. Sending moves the renewal to Asked customer. ${N('JOB send email (on demand)','job')}</p></div>`}
+  if(mode==='email'){const to=a.contacts.filter(c=>c.renewal);extra=`<div class="card pad stack" style="margin-top:16px"><h3>Ask the Customer to renew</h3>${mailOn()?'':'<div class="banner warn small">This environment has e-mail switched off (EMAIL_ENABLED=false). The message is saved, but not sent.</div>'}<p class="small muted">To: ${to.map(c=>esc(c.name+' <'+c.email+'>')).join(', ')||esc(a.poc)} · Cc: ${esc(p.dir)} (director)</p>${F('Subject',inp('subj','Renewal request: '+t.name+' at '+a.n))}${F('Message',ta('body',`Hello ${(to[0]?.name||a.poc).split(' ')[0]},\n\n${t.name}'s assignment at ${a.n} ends on ${fmt(p.end)}. We would like to extend it. Could you let us know if you would like ${t.name.split(' ')[0]} to stay on?\n\nThank you,\n${ME().name}`,'','min-height:170px'))}<div><button class="btn pri" onclick="sendRenewal(${p.id})">Send</button></div><p class="small muted">Pre-filled from a template you can edit. Sending moves the renewal to Asked Customer. ${N('JOB send email (on demand)','job')}</p></div>`}
   if(mode==='edit')extra=`<div class="card pad stack" style="margin-top:16px"><h3>Edit placement</h3><div class="form">${F('Start date',inp('start',p.start,'','date'))}${F('End date',inp('end',p.end,'','date'))}${F('Director',sel('dir',DIRS(),p.dir))}${F('Shift',sel('shift',SHIFTS(),p.shift))}${F('Employment',sel('type',['Travel','Local'],p.type))}${can('rates')?F('Pay rate 🔒',inp('pay',p.pay,'$/hr')):''}${F('Working days',dayToggle('sched',p.sched),true)}${F('Comment',ta('comment',p.comment),true)}</div><div><button class="btn pri" onclick="saveEdit(${p.id})">Save changes</button></div></div>`;
   openDrawer(esc(t.name),`
    <p class="small muted" style="margin:-6px 0 12px">${esc(a.n)} · <span class="pill ${statusCls(p.status)}">${p.status}</span></p>
@@ -1375,7 +1592,7 @@ window.openPlacement=(id,mode,pre={})=>{
    ${['Outgoing','Terminated','Completed'].includes(p.status)&&can('write')?`<button class="btn sm" style="margin-top:12px" onclick="replacementFor(${p.id})">Open a replacement requisition</button>`:''}
    <div class="section-title">History</div>
    <div class="list card">${p.hist.map(h=>`<div class="item" style="cursor:default"><div class="grow small">${esc(h.text)}<div class="muted">${esc(h.who)} · ${rel(h.t)}</div></div></div>`).join('')}</div>`,
-   active&&can('renew')?`${can('write')?`<button class="btn" onclick="openPlacement(${p.id},'edit')">Edit</button><button class="btn" onclick="openPlacement(${p.id},'status')">Change status</button>`:''}${p.status!=='Inbound'?`<button class="btn" onclick="openPlacement(${p.id},'renewal')">Renewal</button>${can('notify')?`<button class="btn pri" onclick="openPlacement(${p.id},'email')">Ask customer to renew</button>`:''}`:''}`:`<button class="btn" onclick="closeAll()">Close</button>`);
+   active&&can('renew')?`${can('write')?`<button class="btn" onclick="openPlacement(${p.id},'edit')">Edit</button><button class="btn" onclick="openPlacement(${p.id},'status')">Change status</button>`:''}${p.status!=='Inbound'?`<button class="btn" onclick="openPlacement(${p.id},'renewal')">Renewal</button>${can('notify')?`<button class="btn pri" onclick="openPlacement(${p.id},'email')">Ask Customer to renew</button>`:''}`:''}`:`<button class="btn" onclick="closeAll()">Close</button>`);
   const ex=drawer.querySelector('.card.pad.stack');if(ex)setTimeout(()=>ex.scrollIntoView({block:'nearest'}),50);
 };
 window.reqPrefill=rid=>{const r=RQ(rid);if(!r)return;const set=(n,v)=>{const el=drawer.querySelector(`[name="${n}"]`);if(el&&v!=null)el.value=v};
@@ -1388,7 +1605,7 @@ window.savePlacement=pre=>{if(!V('techId'))return bad('Choose a technician','tec
   if(typeof res==='string')return bad(res);closeAll();refresh();toast(`Placement created · ${esc(TK(res.techId).name)} is ${res.status} at ${esc(A(res.acctId).n)}`)};
 window.saveStatus=id=>{const p=PL(id);const e=OPS.setStatus(p,V('status'),V('reason'));if(e)return bad(e,'reason');refresh();openPlacement(id);toast('Status changed to '+p.status)};
 window.saveStage=id=>{const p=PL(id);const e=OPS.setStage(p,V('stage'),V('newEnd'));if(e)return bad(e,'newEnd');refresh();openPlacement(id);toast('Renewal updated: '+p.stage)};
-window.sendRenewal=id=>{if(!V('subj')||!V('body'))return bad('Subject and message are required');const to=OPS.askCustomer(PL(id));refresh();openPlacement(id);toast((mailOn()?'Sent to '+esc(to):'Saved, not sent (e-mail is switched off)')+' · renewal moved to Asked customer')};
+window.sendRenewal=id=>{if(!V('subj')||!V('body'))return bad('Subject and message are required');const to=OPS.askCustomer(PL(id));refresh();openPlacement(id);toast((mailOn()?'Sent to '+esc(to):'Saved, not sent (e-mail is switched off)')+' · renewal moved to Asked Customer')};
 window.saveEdit=id=>{const p=PL(id);if(!V('start')||!V('end')||V('end')<=V('start'))return bad('The end date must be after the start date','end');if(!VD('sched').some(Boolean))return bad('Pick at least one working day');
   const ch=[];[['start','Start'],['end','End'],['dir','Director'],['shift','Shift'],['type','Employment'],['comment','Comment']].forEach(([k,l])=>{if(V(k)!==String(p[k]??'')){ch.push(l);p[k]=V(k)}});
   if(can('rates')&&V('pay')!==p.pay){p.pay=V('pay');ch.push('Pay rate')}const sd=VD('sched');if(sd.join()!==p.sched.join()){p.sched=sd;ch.push('Working days')}
@@ -1448,8 +1665,8 @@ window.dismissDoc=id=>{const d=DB.docs.find(x=>x.id===id);d.ai=null;refresh()};
 window.deleteDoc=id=>{const d=DB.docs.find(x=>x.id===id);if(!confirm('Delete '+d.name+'?'))return;DB.docs=DB.docs.filter(x=>x.id!==id);log('document.delete',`${TK(d.techId).name}: deleted ${d.name}`,'tech:'+d.techId);refresh();toast('Document deleted')};
 let docZ=1;window.docZoom=s=>{docZ=Math.min(2.5,Math.max(0.5,docZ+s*0.25));const b=modal.querySelector('.viewer-body');if(b)b.style.setProperty('--z',docZ);const z=$('#zoomPct');if(z)z.textContent=Math.round(docZ*100)+'%'};
 window.viewDoc=id=>{const d=DB.docs.find(x=>x.id===id);const me=ME();const stamp=`${me.email} · ${new Date().toLocaleString('en-US')} · Confidential`;
-  const wm=`url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='360' height='200'><text x='0' y='120' transform='rotate(-28 180 100)' font-family='Arial' font-size='13' fill='#16202c'>${stamp.replace(/[<&]/g,'')}</text></svg>`)}")`;
-  const page=i=>`<div class="viewer-pg" style="--wm:1"><div class="wm" style="background-image:${esc(wm)}"></div><h3>${esc(d.ai?.cred||d.name)}</h3><p style="font-size:13px;color:#5d6877">${esc(TK(d.techId).name)}${d.ai?.number?' · #'+esc(d.ai.number):''}</p>${Array.from({length:12},(_,k)=>`<div class="ln" style="width:${60+((k*37+i*13)%40)}%"></div>`).join('')}${d.ai?.exp?`<p style="font-size:13px;margin-top:16px">Valid until ${fmt(d.ai.exp)}</p>`:''}<p style="position:absolute;bottom:14px;right:18px;font-size:11px;color:#8a94a3">Page ${i+1} of ${d.pages}</p></div>`;
+  const wm=`url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='360' height='200'><text x='0' y='120' transform='rotate(-28 180 100)' font-family='Arial' font-size='13' fill='#000000'>${stamp.replace(/[<&]/g,'')}</text></svg>`)}")`;
+  const page=i=>`<div class="viewer-pg" style="--wm:1"><div class="wm" style="background-image:${esc(wm)}"></div><h3>${esc(d.ai?.cred||d.name)}</h3><p style="font-size:12px;color:#5A635F">${esc(TK(d.techId).name)}${d.ai?.number?' · #'+esc(d.ai.number):''}</p>${Array.from({length:12},(_,k)=>`<div class="ln" style="width:${60+((k*37+i*13)%40)}%"></div>`).join('')}${d.ai?.exp?`<p style="font-size:12px;margin-top:16px">Valid until ${fmt(d.ai.exp)}</p>`:''}<p style="position:absolute;bottom:14px;right:18px;font-size:11px;color:#8a94a3">Page ${i+1} of ${d.pages}</p></div>`;
   docZ=1;modal.innerHTML=`<div class="dh" style="display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap"><div class="grow" style="min-width:0"><b>${esc(d.name)}</b> <span class="pill">${d.kind}</span><div class="small muted">View only · ${plural(d.pages,'page')} · downloading and printing are turned off</div></div><div class="row" style="gap:6px"><button class="btn sm" onclick="docZoom(-1)" aria-label="Zoom out">−</button><span class="small" id="zoomPct" style="min-width:44px;text-align:center">100%</span><button class="btn sm" onclick="docZoom(1)" aria-label="Zoom in">+</button></div><button class="iconbtn" onclick="closeAll()" aria-label="Close">${ic('x')}</button></div><div class="viewer-body" style="--z:1" oncontextmenu="event.preventDefault();toast('Right-click is turned off for documents')" ondragstart="return false">${Array.from({length:d.pages},(_,i)=>page(i)).join('')}</div>`;
   scrim.classList.add('show');modal.classList.add('show');document.body.classList.add('viewing');
   log('document.view',`${TK(d.techId).name}: viewed ${d.name}`,'tech:'+d.techId);save()};

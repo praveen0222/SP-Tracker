@@ -14,7 +14,7 @@ from svglib.svglib import svg2rlg
 
 OUT = sys.argv[1]
 LOGO = sys.argv[2]
-BRAND = colors.HexColor("#016ac9")
+BRAND = colors.HexColor("#0072B2")  # STERIS accent Blue
 SOFT = colors.HexColor("#e6f0fa")
 LINE = colors.HexColor("#d5dde8")
 MUTED = colors.HexColor("#5d6877")

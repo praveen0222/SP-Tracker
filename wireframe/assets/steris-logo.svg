@@ -2,12 +2,12 @@
   <defs>
     <style>
       .cls-1 {
-        fill: #5287b7;
+        fill: #6390c6;
         fill-rule: evenodd;
       }
 
       .cls-2 {
-        fill: #333;
+        fill: #000000;
       }
     </style>
   </defs>

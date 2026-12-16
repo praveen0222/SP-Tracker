@@ -25,7 +25,7 @@ function HeroArt() {
   return (
     <svg className="hero-art" viewBox="0 0 520 330" role="img" aria-label="A technician, their credentials and the hospital they cover, connected">
       <defs>
-        <linearGradient id="lg-ring" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#7fd3ff" /><stop offset="1" stopColor="#3fbf87" /></linearGradient>
+        <linearGradient id="lg-ring" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#6390C6" /><stop offset="1" stopColor="#009E73" /></linearGradient>
         <filter id="lg-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
       </defs>
       {/* soft background halos */}
@@ -122,7 +122,7 @@ export default function Login({ config, error }: { config: AuthConfig; error?: s
   return (
     <div className="login">
       <section className="art">
-        <img src="/steris-logo-dark.svg" alt="STERIS" className="art-logo" />
+        <img src="/steris-logo-white.svg" alt="STERIS" className="art-logo" />
         <div className="art-main">
           <div className="art-kicker">{config.app_name}</div>
           <h1>Every tray ready.<br />Every shift covered.</h1>

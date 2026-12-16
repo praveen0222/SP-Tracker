@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { get, post, put, qs } from "../api";
 import { ago, usDate, usDateTime } from "../format";
 import { useLists, useSession } from "../session";
-import { Drawer, Empty, ErrorBox, Field, Loading, Pill, useToast } from "../components/ui";
+import { Drawer, Empty, ErrorBox, Field, Loading, Pager, Pill, usePaged, useToast } from "../components/ui";
 
 const TABS: [string, string][] = [["users", "Users"], ["lists", "Lists"], ["alerts", "Alert thresholds"], ["notifier", "Notifier"], ["jobs", "Jobs"], ["ai", "AI"], ["audit", "Audit log"]];
 
@@ -32,17 +32,18 @@ export default function Admin() {
 function Users() {
   const users = useQuery({ queryKey: ["users"], queryFn: () => get("/admin/users") });
   const [edit, setEdit] = useState<any>(null);
+  const pg = usePaged<any>(users.data);
   return (
     <>
       <div className="toolbar"><button className="btn pri" onClick={() => setEdit({ role: "recruiter", is_active: true })}>Invite user</button></div>
       {users.isLoading ? <Loading /> : (
         <div className="card tablewrap"><table className="stack-t">
           <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Sign-in</th></tr></thead>
-          <tbody>{users.data.map((u: any) => (
+          <tbody>{pg.rows.map((u: any) => (
             <tr key={u.id} onClick={() => setEdit(u)}><td>{u.name}</td><td>{u.email}</td><td>{u.role}</td>
               <td><Pill kind={u.is_active ? "p-ok" : ""}>{u.is_active ? "Active" : "Disabled"}</Pill></td><td>{u.sso_linked ? "Microsoft" : "Invited"}</td></tr>
           ))}</tbody>
-        </table></div>
+        </table>{pg.pager}</div>
       )}
       {edit && <UserForm u={edit} onClose={() => { setEdit(null); void users.refetch(); }} />}
     </>
@@ -268,6 +269,7 @@ function Jobs() {
   const toast = useToast();
   const j = useQuery({ queryKey: ["jobs"], queryFn: () => get("/admin/jobs"), refetchInterval: 10_000 });
   const [err, setErr] = useState<unknown>(null);
+  const pg = usePaged<any>(j.data?.recent);
   if (j.isLoading) return <Loading />;
   return (
     <div className="stack">
@@ -282,10 +284,10 @@ function Jobs() {
       ))}</div>
       <div className="card tablewrap"><table className="stack-t">
         <thead><tr><th>Job</th><th>Trigger</th><th>Started</th><th>Status</th><th>Result</th></tr></thead>
-        <tbody>{j.data.recent.map((r: any, i: number) => (
+        <tbody>{pg.rows.map((r: any, i: number) => (
           <tr key={i} style={{ cursor: "default" }}><td>{r.job}</td><td>{r.trigger}</td><td>{usDateTime(r.started_at)}</td><td>{r.status}</td><td className="small"><code>{JSON.stringify(r.result ?? {}).slice(0, 140)}</code></td></tr>
         ))}</tbody>
-      </table>{j.data.recent.length === 0 && <Empty>No runs yet.</Empty>}</div>
+      </table>{j.data.recent.length === 0 && <Empty>No runs yet.</Empty>}{pg.pager}</div>
     </div>
   );
 }
@@ -319,7 +321,8 @@ function AiUsage() {
 function Audit() {
   const [channel, setChannel] = useState("");
   const [offset, setOffset] = useState(0);
-  const a = useQuery({ queryKey: ["audit", channel, offset], queryFn: () => get(`/admin/audit${qs({ channel, limit: 100, offset })}`) });
+  const [limit, setLimit] = useState(25);
+  const a = useQuery({ queryKey: ["audit", channel, limit, offset], queryFn: () => get(`/admin/audit${qs({ channel, limit, offset })}`) });
   return (
     <>
       <div className="toolbar chips">{[["", "All"], ["web", "Web"], ["assistant", "Assistant"], ["mcp", "MCP agents"], ["system", "System"]].map(([v, l]) => <button key={l} className={`chip${channel === v ? " on" : ""}`} onClick={() => { setChannel(v); setOffset(0); }}>{l}</button>)}</div>
@@ -328,10 +331,7 @@ function Audit() {
           <thead><tr><th>When</th><th>Who</th><th>Via</th><th>Action</th><th>Summary</th></tr></thead>
           <tbody>{a.data.items.map((r: any) => <tr key={r.id} style={{ cursor: "default" }}><td>{usDateTime(r.at)}</td><td>{r.actor}</td><td>{r.channel}</td><td>{r.action}</td><td className="small">{r.summary}</td></tr>)}</tbody>
         </table>
-          <div className="pager">
-            <button className="btn sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 100))}>Previous</button>
-            <button className="btn sm" disabled={offset + 100 >= a.data.total} onClick={() => setOffset(offset + 100)}>Next</button>
-          </div>
+          <Pager total={a.data.total} limit={limit} offset={offset} onChange={setOffset} onLimit={(n) => { setLimit(n); setOffset(0); }} sizes={[25, 50, 100]} />
         </div>
       )}
     </>

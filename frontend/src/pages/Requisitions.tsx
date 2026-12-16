@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { get, patch, post, qs } from "../api";
 import { money, usDate } from "../format";
 import { useLists, useSession } from "../session";
-import { DayPicker, Days, Drawer, Empty, ErrorBox, Field, Icon, Loading, Pill, StatusPill, useToast } from "../components/ui";
+import { DayPicker, Days, Drawer, Empty, ErrorBox, Field, Icon, Loading, Pill, StatusPill, usePaged, useToast } from "../components/ui";
 
 export default function Requisitions() {
   const { id } = useParams();
@@ -13,6 +13,7 @@ export default function Requisitions() {
   const { can } = useSession();
   const status = sp.get("status") ?? "Open";
   const list = useQuery({ queryKey: ["requisitions", status], queryFn: () => get(`/requisitions${qs({ status, limit: 200 })}`) });
+  const pg = usePaged<any>(list.data?.items, 10, undefined, status);
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); setSp(n); };
   return (
     <>
@@ -28,7 +29,7 @@ export default function Requisitions() {
         <div className="card tablewrap">
           <table className="stack-t">
             <thead><tr><th>#</th><th>Account</th><th>Type</th><th>Shift</th><th>Days</th><th>Employment</th><th>Start</th><th>Status</th></tr></thead>
-            <tbody>{list.data.items.map((r: any) => (
+            <tbody>{pg.rows.map((r: any) => (
               <tr key={r.id} onClick={() => nav(`/requisitions/${r.id}?${sp}`)}>
                 <td>{r.id}</td><td>{r.account.name}</td>
                 <td>{r.req_type}{r.replaces && <div className="muted small">replaces {r.replaces.name}</div>}</td>
@@ -38,6 +39,7 @@ export default function Requisitions() {
             ))}</tbody>
           </table>
           {list.data.items.length === 0 && <Empty>No {status.toLowerCase()} requisitions.</Empty>}
+          {pg.pager}
         </div>
       )}
       {sp.get("new") && <NewRequisition accountId={sp.get("account")} onClose={() => set("new", "")} />}

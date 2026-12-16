@@ -2,7 +2,7 @@
 
 **Status:** v0.2 · build started 15 Dec 2026 (backend, frontend and deployment in place)
 **Sources:** `SP-Traveler-Tracker-Discovery.pdf` (22 slides) + a read-only walk-through of every route and form of the live app (tracker.tekgomed.com, admin login, 15 Dec 2026; all write requests were blocked during the walk-through)
-**Brand:** STERIS · primary `#016ac9` · `steris-logo.svg` (light UI) / `steris-logo-dark.svg` (dark UI)
+**Brand:** STERIS Corporate Style Guide · STERIS Blue `#6390C6` (identity) · accent Blue `#0072B2` (buttons and links, for contrast) · Arial · `steris-logo.svg` (light UI) / `steris-logo-dark.svg` (dark UI) / `steris-logo-white.svg` (on blue)
 **Wireframe / demo:** `wireframe/index.html` (open in a browser; no build step). Every screen, form, filter and the assistant work on sample data kept in the browser.
 
 > Way of working: **wireframe → review & change → freeze screens → build real code.**
@@ -211,14 +211,14 @@ Two separate fields, so one dropdown no longer mixes "where is the tech" with "w
 
 **`status`** (5): `Inbound → On Site → Outgoing → Completed`, plus `Terminated` (from any active status, reason required).
 **`renewal_stage`** (only while On Site and within 50 days of the end date):
-`Due → Asked customer → Customer approved → Tech signed → Extended` or `Customer declined` (→ status Outgoing, replacement suggested)
+`Due → Asked Customer → Customer approved → Tech signed → Extended` or `Customer declined` (→ status Outgoing, replacement suggested)
 
 | Old status (live data) | New status | New renewal stage |
 |---|---|---|
 | On Site | On Site | none |
 | Inbound / Pending | Inbound | none |
 | Waiting for Renewal | On Site | Due |
-| Renewal Sent / Cust Renewal Pending | On Site | Asked customer |
+| Renewal Sent / Cust Renewal Pending | On Site | Asked Customer |
 | Cust Renewal Approved | On Site | Customer approved |
 | Renewal Signed | On Site | Tech signed |
 | Cust Renewal Declined | Outgoing | Customer declined |

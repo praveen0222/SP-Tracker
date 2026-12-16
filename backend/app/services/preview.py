@@ -175,7 +175,7 @@ def watermark(img, label: str):  # noqa: ANN001, ANN201
     tw = max(int(draw.textlength(text, font=font)), 1)
     for row, y in enumerate(range(0, diag, size * 7)):
         for x in range(-(row % 2) * tw // 2, diag, tw):
-            draw.text((x, y), text, font=font, fill=(1, 106, 201, 46))
+            draw.text((x, y), text, font=font, fill=(90, 99, 95, 52))
     layer = layer.rotate(30, resample=Image.BICUBIC)
     left, top = (diag - w) // 2, (diag - h) // 2
     base = img.convert("RGBA")
@@ -199,14 +199,14 @@ def office_html(raw: bytes, ctype: str, label: str) -> str:
                       url_schemes=set(), link_rel=None)
     mark = html.escape(label)
     svg = ("<svg xmlns='http://www.w3.org/2000/svg' width='420' height='220'><text x='10' y='120' "
-           "transform='rotate(-30 210 110)' fill='rgba(1,106,201,0.16)' font-family='Arial' font-size='15'>"
+           "transform='rotate(-30 210 110)' fill='rgba(90,99,95,0.18)' font-family='Arial' font-size='15'>"
            f"{mark}</text></svg>")
     from urllib.parse import quote
 
-    style = ("body{font:14px/1.5 Arial,sans-serif;color:#1d2939;margin:24px;-webkit-user-select:none;user-select:none;"
+    style = ("body{font:14px/1.5 Arial,sans-serif;color:#000000;margin:24px;-webkit-user-select:none;user-select:none;"
              f"background-image:url(\"data:image/svg+xml,{quote(svg)}\")}}"
              "table{border-collapse:collapse;margin:8px 0 20px;font-size:13px}td,th{border:1px solid #d0d5dd;"
-             "padding:4px 8px;vertical-align:top}h3{margin:18px 0 6px;color:#016ac9}"
+             "padding:4px 8px;vertical-align:top}h3{margin:18px 0 6px;color:#000000;border-left:4px solid #6390c6;padding-left:8px}"
              "@media print{body{display:none}}")
     return f"<!doctype html><html><head><meta charset='utf-8'><style>{style}</style></head><body>{clean}</body></html>"
 

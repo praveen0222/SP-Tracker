@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { del, get, post, qs } from "../api";
 import { addDaysIso, todayIso, usDate } from "../format";
 import { useSession } from "../session";
-import { Drawer, Empty, ErrorBox, Field, Icon, Loading, useToast } from "../components/ui";
+import { Drawer, Empty, ErrorBox, Field, Icon, Loading, usePaged, useToast } from "../components/ui";
 
 export default function DaysOff() {
   const { can } = useSession();
@@ -13,6 +13,7 @@ export default function DaysOff() {
   const [adding, setAdding] = useState(false);
   const [err, setErr] = useState<unknown>(null);
   const list = useQuery({ queryKey: ["rdo", start, end], queryFn: () => get(`/rdo${qs({ start, end, limit: 200 })}`) });
+  const pg = usePaged<any>(list.data?.items, 10, undefined, `${start}|${end}`);
   return (
     <>
       <div className="pagehead">
@@ -28,7 +29,7 @@ export default function DaysOff() {
         <div className="card tablewrap">
           <table className="stack-t">
             <thead><tr><th>Technician</th><th>Account</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th></th></tr></thead>
-            <tbody>{list.data.items.map((e: any) => (
+            <tbody>{pg.rows.map((e: any) => (
               <tr key={e.id} style={{ cursor: "default" }}>
                 <td>{e.technician.name}</td><td>{e.account ?? "—"}</td><td>{usDate(e.start_date)}</td><td>{usDate(e.end_date)}</td><td>{e.days}</td><td>{e.reason ?? "—"}</td>
                 <td>{can("ops.write") && <button className="btn ghost sm" onClick={() => del(`/rdo/${e.id}`).then(() => qc.invalidateQueries({ queryKey: ["rdo"] }), setErr)}>Remove</button>}</td>
@@ -36,6 +37,7 @@ export default function DaysOff() {
             ))}</tbody>
           </table>
           {list.data.items.length === 0 && <Empty>No days off in this range.</Empty>}
+          {pg.pager}
         </div>
       )}
       {adding && <LogDaysOff onClose={() => setAdding(false)} />}

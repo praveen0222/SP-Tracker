@@ -5,7 +5,7 @@ Places, renews and supports sterile processing technicians at STERIS hospital cu
 | Folder | What |
 |---|---|
 | `backend/` | FastAPI API, business rules, Celery jobs, AI assistant (Azure OpenAI GPT-5), MCP server |
-| `frontend/` | React + Vite web app (light and dark themes, STERIS brand `#016ac9`) |
+| `frontend/` | React + Vite web app (light and dark themes, styled to the STERIS Corporate Style Guide: STERIS Blue `#6390C6`, Arial) |
 | `deployment/` | Dockerfiles, docker-compose, `.env` templates, Azure Bicep |
 | `docs/` | All documentation. Start at [docs/README.md](docs/README.md) |
 | `wireframe/` | Working demo of the built app: every screen, form and the assistant work on sample data in the browser |

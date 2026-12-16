@@ -17,7 +17,7 @@ DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 TechStatus = Literal["Active", "Prospect", "Terminated"]
 PlacementStatus = Literal["Inbound", "On Site", "Outgoing", "Completed", "Terminated"]
-RenewalStage = Literal["Due", "Asked customer", "Customer approved", "Tech signed", "Customer declined"]
+RenewalStage = Literal["Due", "Asked Customer", "Customer approved", "Tech signed", "Customer declined"]
 Employment = Literal["Travel", "Local"]
 LeadStage = Literal["Contacted", "Interested", "Screened", "Offer sent", "Offer accepted", "Closed"]
 CheckStatus = Literal["Pending", "Scheduled", "Clear", "Failed"]
