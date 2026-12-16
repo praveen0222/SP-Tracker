@@ -1,0 +1,224 @@
+1
+00:00:00,796 --> 00:00:04,794
+This is the SP Traveler Tracker, built for STERIS.
+
+2
+00:00:05,147 --> 00:00:11,471
+STERIS places traveling sterile processing technicians in hospital departments across the country.
+
+3
+00:00:11,821 --> 00:00:20,621
+Every placement has a hospital, a shift, a contract end date, credentials that expire, and a Customer who has to agree to renew.
+
+4
+00:00:20,973 --> 00:00:26,052
+Today, that lives in spreadsheets, inboxes and people's memory.
+
+5
+00:00:26,404 --> 00:00:37,811
+This portal brings the whole life cycle into one place: the hospital's request, recruiting, onboarding, placement, renewal, and the alerts that make sure nothing slips.
+
+6
+00:00:38,166 --> 00:00:40,966
+Let's walk through it, end to end.
+
+7
+00:00:41,322 --> 00:00:47,291
+People sign in with their Microsoft work account, so there are no new passwords to manage.
+
+8
+00:00:47,650 --> 00:00:51,990
+The home page answers one question: what needs attention today?
+
+9
+00:00:52,352 --> 00:01:00,656
+Contracts ending within twenty-one days are critical, within forty days are urgent, and contracts past their end date need a review.
+
+10
+00:01:01,018 --> 00:01:06,276
+Below that are open slots, new hires in onboarding, and who is ending soon.
+
+11
+00:01:06,633 --> 00:01:10,533
+Every number is a link, straight to the list behind it.
+
+12
+00:01:10,894 --> 00:01:14,935
+Each hospital is an account, with a target headcount.
+
+13
+00:01:15,286 --> 00:01:20,593
+Lakeshore University Hospital, for example, has three open slots.
+
+14
+00:01:20,944 --> 00:01:29,763
+Open the account, and you see its staff board, the credentials this hospital requires, its contacts, and its requisitions.
+
+15
+00:01:30,120 --> 00:01:34,688
+When a hospital needs someone, the recruiter opens a requisition.
+
+16
+00:01:35,046 --> 00:01:39,178
+Pick the account, the shift and the days, and save.
+
+17
+00:01:39,531 --> 00:01:49,471
+The portal immediately ranks the best matches: available technicians, scored on distance, credentials and shift, with the reason shown for each one.
+
+18
+00:01:49,824 --> 00:01:55,835
+If the right person is already available, one click places them, and the requisition is filled.
+
+19
+00:01:56,193 --> 00:01:59,517
+If nobody fits, recruiting takes over.
+
+20
+00:01:59,867 --> 00:02:06,861
+Candidates move across a simple board: contacted, interested, screened, and offer sent.
+
+21
+00:02:07,215 --> 00:02:11,528
+Ada Quinn has just accepted her offer for the Lakeshore requisition.
+
+22
+00:02:11,878 --> 00:02:18,279
+Moving her card to Offer accepted creates her technician profile and starts her onboarding automatically.
+
+23
+00:02:18,639 --> 00:02:21,564
+Nobody types her details twice.
+
+24
+00:02:21,925 --> 00:02:29,600
+Onboarding tracks the three checks every new hire must clear before day one: background, medical and competency.
+
+25
+00:02:29,958 --> 00:02:35,095
+A recruiter can nudge the new hire by email, with the reminder already written.
+
+26
+00:02:35,452 --> 00:02:39,380
+As each result comes back, the recruiter updates it.
+
+27
+00:02:39,738 --> 00:02:43,653
+When all three are clear, the hire is ready to place.
+
+28
+00:02:44,017 --> 00:02:50,041
+Placing her takes one short form: the hospital, the dates, the shift and the days.
+
+29
+00:02:50,391 --> 00:02:56,128
+The placement is linked to the requisition it fills, so the open slot closes on its own.
+
+30
+00:02:56,483 --> 00:03:02,071
+On a technician's profile you see the placement, the credentials, and the documents.
+
+31
+00:03:02,430 --> 00:03:09,127
+When a certificate is uploaded, AI reads it and suggests the dates, and a person reviews and applies them.
+
+32
+00:03:09,485 --> 00:03:14,590
+Documents are view only, and every page is watermarked with the viewer's name.
+
+33
+00:03:14,949 --> 00:03:24,586
+All placements live in one list, with days left color-coded, filters for status, account and director, and pages that stay quick to scan.
+
+34
+00:03:24,937 --> 00:03:28,077
+Renewals are where coverage is won or lost.
+
+35
+00:03:28,432 --> 00:03:33,294
+Fifty days before a contract ends, it appears on this board as Due.
+
+36
+00:03:33,658 --> 00:03:37,052
+Avery Brooks at Riverside ends in three days.
+
+37
+00:03:37,409 --> 00:03:44,194
+Click Ask Customer, and the email to the hospital contact is already written, with the director copied.
+
+38
+00:03:44,552 --> 00:03:48,014
+Send it, and the card moves to Asked Customer.
+
+39
+00:03:48,371 --> 00:03:52,020
+When the hospital says yes, mark it approved.
+
+40
+00:03:52,376 --> 00:03:57,929
+When the technician signs, enter the new end date, and the contract is extended.
+
+41
+00:03:58,289 --> 00:04:02,658
+And if a Customer declines, the placement becomes outgoing.
+
+42
+00:04:03,019 --> 00:04:10,009
+One click opens a replacement requisition, with the same shift, days and start date already filled in.
+
+43
+00:04:10,367 --> 00:04:13,887
+Nothing should depend on someone remembering to check.
+
+44
+00:04:14,238 --> 00:04:16,670
+The bell shows live alerts.
+
+45
+00:04:17,418 --> 00:04:30,120
+And every morning, the notifier sends one combined report: contracts ending soon, past-end reviews, renewals in progress, onboarding, expiring credentials and open requisitions.
+
+46
+00:04:30,471 --> 00:04:39,047
+Admins choose the sections, the days and the time, and each director or recruiter can receive a personal report with only their own items.
+
+47
+00:04:39,399 --> 00:04:43,938
+Email can be switched off entirely while the system is being tested.
+
+48
+00:04:44,292 --> 00:04:47,613
+For everything else, there is the assistant.
+
+49
+00:04:47,966 --> 00:04:51,861
+Ask in plain English, and it answers from live data.
+
+50
+00:04:52,221 --> 00:04:57,291
+It can also make changes, like moving Priya Diaz to Asked Customer.
+
+51
+00:04:57,653 --> 00:05:03,054
+But it never acts on its own: it prepares the change, and a person confirms it.
+
+52
+00:05:03,414 --> 00:05:12,709
+Every change, whether it was made on the web, by the assistant, or by the nightly job, is recorded in the audit log, with who did it and when.
+
+53
+00:05:13,070 --> 00:05:20,815
+Roles decide who sees what: directors manage their own renewals, finance sees rates, and viewers are read only.
+
+54
+00:05:21,182 --> 00:05:23,829
+That's the SP Traveler Tracker.
+
+55
+00:05:24,182 --> 00:05:31,025
+One place to staff every hospital, renew every contract on time, and keep every credential current.
+
+56
+00:05:31,382 --> 00:05:32,856
+Thank you.
+
